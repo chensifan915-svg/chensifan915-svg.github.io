@@ -1946,6 +1946,29 @@
         }
       })();
 
+      /* plan.json loader: when plan.json sits next to this page, its data wins over the
+         embedded PLAN (this is how the plan API updates the site). Any failure keeps the
+         embedded plan, so the page always works. */
+      (function loadPlanJson() {
+        if (typeof fetch !== "function") return;
+        fetch("plan.json", { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("plan.json " + r.status);
+          return r.json();
+        }).then(function (data) {
+          if (!data || !data.length || !data[0].tasks) return;
+          PLAN = data;
+          TOTAL_TASKS = 0;
+          PLAN.forEach(function (d) { TOTAL_TASKS += d.tasks.length; });
+          if (!PLAN.some(function (d) { return d.date === selected; })) {
+            var tKey = todayKey();
+            selected = PLAN.some(function (d) { return d.date === tKey; })
+              ? tKey
+              : (tKey < PLAN[0].date ? PLAN[0].date : PLAN[PLAN.length - 1].date);
+          }
+          renderAll();
+        }).catch(function () { /* keep embedded plan */ });
+      })();
+
       renderAll();
       if (!state.guided) $("guideOverlay").classList.add("show");
     </script>
