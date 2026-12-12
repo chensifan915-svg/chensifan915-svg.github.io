@@ -804,13 +804,13 @@
         <h2>🕐 1日のルーティン</h2>
         <p class="routine-note">円は24時間時計（上が0時、時計回り）。境目の数字が切り替わる時刻。夜型に合わせて平日は就寝23:30、休日は就寝0:00で勉強多め。</p>
         <div class="routine-grid">
-          <div class="routine-col">
+          <div class="routine-col" id="routineColWeekday">
             <div class="routine-head">🏫 平日（学校＋塾の日）</div>
             <div class="routine-totals" id="routineTotalsWeekday"></div>
             <svg class="routine-chart" id="routineWeekday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
             <div class="routine-legend" id="routineLegendWeekday"></div>
           </div>
-          <div class="routine-col">
+          <div class="routine-col" id="routineColHoliday">
             <div class="routine-head">✏️ 休日（自習室＋夜は家）</div>
             <div class="routine-totals" id="routineTotalsHoliday"></div>
             <svg class="routine-chart" id="routineHoliday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
@@ -1799,6 +1799,9 @@
         $("dayTitle").innerHTML =
           (dt.getMonth() + 1) + "月" + dt.getDate() + "日 <span class=\"" + dowCls + "\">（" + WEEKDAYS[dow] + "）</span>" +
           (day.date === todayKey() ? " ・今日" : "");
+        var isHoliday = dow === 0 || dow === 6;
+        $("routineColWeekday").style.display = isHoliday ? "none" : "";
+        $("routineColHoliday").style.display = isHoliday ? "" : "none";
         var badges = "";
         if (day.phase) badges += '<span class="badge phase">' + day.phase + "</span>";
         if (day.label) badges += '<span class="badge label">' + day.label + "</span>";
