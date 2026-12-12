@@ -134,8 +134,9 @@ dialog label{display:block;margin-top:16px}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><h1>クラスの自習室</h1><p class="demo">デモ版 · 参加者8人はシミュレーションです</p></div><button id="theme"></button></header>
-<main class="layout">
+<header class="top"><div><h1>クラスの自習室</h1><p class="demo">招待制 · 40席</p></div><button id="theme"></button></header>
+<section id="gate" style="margin-top:32px"><p id="gateMessage" role="status">接続しています…</p></section>
+<main class="layout" hidden>
   <aside class="side">
     <section id="personal">
       <div class="bar"><h2 id="mySeat">自分の席</h2><span class="status" id="myStatus"></span></div>
@@ -202,16 +203,9 @@ byId('theme').onclick = () => {
 };
 const labels = {focus:'Focus', break:'Break', away:'Away', offline:'Offline'};
 const minute = 60_000;
-const seatIds = Array.from({length:12}, (_, index) => index + 1);
-const choose = items => items[Math.floor(Math.random() * items.length)];
-const subjects = ['数学', '英語', '物理', '化学', '地理', '現代文', '情報Ⅰ'];
-const goals = {
-  数学:['数列の例題を4問', '三角関数の復習'], 英語:['単語を30個復習', '長文を1題'],
-  物理:['力学の基本問題を3問', '波の公式を確認'], 化学:['酸化還元の問題を解く', '無機化学を復習'],
-  地理:['気候区分を復習', '地形の問題を解く'], 現代文:['評論を1題解く', '漢字を20個復習'],
-  情報Ⅰ:['アルゴリズムを復習', '2進数の問題を解く']
-};
-const storageKey = 'class-study-room-v1';
+const seatIds = Array.from({length:40}, (_, index) => index + 1);
+const invite = location.hash.slice(1);
+const storageKey = 'class-study-room-online-v1';
 const localStore = {
   load() {
     try { return JSON.parse(localStorage.getItem(storageKey)); }
@@ -276,6 +270,7 @@ function checkpoint(now) {
 }
 let storageWarned = false;
 function save() {
+  void publish();
   const ok = localStore.save({
     profile:room.profiles.get(selfId), presence:self, dailyStudy:room.dailyStudy.get(selfId)
   });
@@ -284,26 +279,172 @@ function save() {
     announce('このブラウザでは勉強記録を保存できません');
   }
 }
-const peers = [
-  ['haru','はる','🐻',1],['yui','ゆい','🐰',2],['sota','そうた','🦊',3],
-  ['rin','りん','🐱',5],['nao','なお','🐧',6],['aki','あき','🦉',8],
-  ['mei','めい','🐹',9],['ren','れん','🐶',11]
-];
-peers.forEach(([id,name,avatar,seatId], index) => {
-  const subject = choose(subjects);
-  const status = index === 1 || index === 5 ? 'break' : index === 7 ? 'away' : 'focus';
-  const sessionMs = choose([5,9,14,18,26,36])*minute;
-  room.profiles.set(id,{name,avatar});
-  room.presence.set(id,{
-    seatId,subject,goal:choose(goals[subject]),status,since:startup,
-    sessionMs,breakMs:choose([0,2,4,7])*minute
-  });
-  room.dailyStudy.set(id,{[dayKey(startup)]:sessionMs+choose([5,12,35,55])*minute});
-});
-const canChat = () => Boolean(self.seatId && self.status === 'break' && !document.hidden);
+const peerIds = [];
+const channelListeners = new Map();
+let db, api, uid, online = false, joining = false;
+let publishedState = '';
+let confirmedBreak = false;
+let disconnectHook;
+let lastWrite = 0;
+const pathRef = path => api.ref(db,invite+'/'+path);
+const canChat = () => Boolean(online && confirmedBreak && self.seatId && self.status === 'break' && !document.hidden);
 const elapsed = (seat,now) => Math.max(0,now-seat.since);
-const peerIds = peers.map(([id]) => id);
-const fixtures = ['おつかれ！少し休憩する ☕','あと1問だけ解いたら今日は終わり！','水飲んだら戻る〜','英単語ひと区切りついた！','みんなおつかれ 🌱'];
+function channel(id) {
+  return pathRef(id ? 'direct/'+[uid,id].sort().join('/') : 'public');
+}
+function listenToChats() {
+  const wanted = canChat() ? ['',...peerIds.filter(available)] : [];
+  for (const [id,stop] of channelListeners) {
+    if (wanted.includes(id)) continue;
+    stop();
+    channelListeners.delete(id);
+    if (id) room.directMessages.delete(id);
+    else room.messages = [];
+  }
+  for (const id of wanted) {
+    if (channelListeners.has(id)) continue;
+    let previous;
+    const recent = api.query(channel(id),api.limitToLast(40));
+    const stop = api.onValue(recent,snapshot => {
+      if (!canChat() || (id && !available(id))) return;
+      const history = [];
+      const keys = new Set();
+      let incoming = 0;
+      snapshot.forEach(item => {
+        const message = item.val();
+        keys.add(item.key);
+        if (message.senderId === uid) message.senderId = selfId;
+        else if (previous && !previous.has(item.key)) incoming++;
+        history.push(message);
+      });
+      previous = keys;
+      if (id) room.directMessages.set(id,history);
+      else room.messages = history;
+      if (id === recipientId && direct === Boolean(id)) renderMessages();
+      else if (incoming) {
+        unread.set(id,(unread.get(id)||0)+incoming);
+        updateUnread();
+      }
+    },() => {
+      channelListeners.delete(id);
+      if (canChat() && (!id || available(id))) announce('チャットに接続できません。');
+    });
+    channelListeners.set(id,stop);
+  }
+}
+function presenceData() {
+  const day = dayKey(Date.now());
+  return {name:room.profiles.get(selfId).name,subject:self.subject,goal:self.goal,
+    seatId:String(self.seatId || 0),status:self.seatId ? self.status : 'offline',
+    since:self.since,sessionMs:self.sessionMs,breakMs:self.breakMs,
+    streakOffset:streakBank,day,total:room.dailyStudy.get(selfId)[day] || 0};
+}
+async function publish(force=false) {
+  if (!online || joining) return;
+  const data = presenceData();
+  const key = data.seatId+':'+data.status;
+  if (!force && key === publishedState && Date.now()-lastWrite < 60000) return;
+  lastWrite = Date.now();
+  publishedState = key;
+  if (data.status !== 'break') confirmedBreak = false;
+  try {
+    await api.set(pathRef('users/'+uid),data);
+    if (key === publishedState) {
+      confirmedBreak = data.status === 'break';
+      syncChat();
+    }
+  } catch {
+    publishedState = '';
+    confirmedBreak = false;
+    syncChat();
+    announce('状態を同期できませんでした。再接続してください。');
+  }
+}
+async function claim(number) {
+  if (joining || !online) return false;
+  joining = true;
+  const seat = pathRef('seats/'+number);
+  try {
+    const result = await api.runTransaction(seat,owner => !owner || owner === uid ? uid : undefined,{applyLocally:false});
+    if (!result.committed) return false;
+    disconnectHook = api.onDisconnect(api.ref(db,invite));
+    await disconnectHook.update({['seats/'+number]:null,['users/'+uid+'/status']:'offline'});
+    return true;
+  } catch {
+    await api.remove(seat).catch(()=>{});
+    return false;
+  } finally { joining = false; }
+}
+function readPeople(snapshot) {
+  const users = snapshot.val() || {};
+  for (const id of peerIds) {
+    room.profiles.delete(id);
+    room.presence.delete(id);
+    room.dailyStudy.delete(id);
+  }
+  peerIds.length = 0;
+  for (const [id,user] of Object.entries(users)) {
+    if (id === uid) continue;
+    peerIds.push(id);
+    const seatId = user.status === 'offline' ? null : Number(user.seatId);
+    room.profiles.set(id,{name:user.name});
+    room.presence.set(id,{...user,seatId,goal:user.goal||'',subject:user.subject||''});
+    room.dailyStudy.set(id,{[user.day]:user.total});
+  }
+  if (byId('peerDialog').open && !room.presence.get(selectedPeer)?.seatId) byId('peerDialog').close();
+  refresh();
+}
+function showGate(message) {
+  byId('gate').hidden = false;
+  byId('gateMessage').textContent = message;
+  document.querySelector('main').hidden = true;
+}
+async function connect() {
+  if (!/^[a-f0-9]{40}$/.test(invite)) {
+    showGate('クラスの招待リンクを開いてください。');
+    return;
+  }
+  const base = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+  const [core,auth,store] = await Promise.all(['app','auth','database'].map(name=>import(base+name+'.js')));
+  const app = core.initializeApp({
+    apiKey:'AIzaSyAwh8XWc9qwv9V3sSyFr6fDbEyriZKgShk',
+    authDomain:'class-study-room-ce94b.firebaseapp.com',
+    projectId:'class-study-room-ce94b',
+    appId:'1:109548343650:web:31f3836118c025aea11c3b',
+    databaseURL:'https://class-study-room-ce94b-default-rtdb.asia-southeast1.firebasedatabase.app'
+  });
+  api = store;
+  db = store.getDatabase(app);
+  const account = auth.getAuth(app);
+  await account.authStateReady();
+  uid = (account.currentUser || (await auth.signInAnonymously(account)).user).uid;
+  const users = pathRef('users');
+  await api.get(users);
+  api.onValue(users,readPeople,()=>showGate('招待リンクを確認してください。'));
+  api.onValue(pathRef('cheers/'+uid),snap=>{
+    if (self.seatId && snap.val() > startup) showStamp(self.seatId);
+  });
+  api.onValue(api.ref(db,'.info/connected'),async snap=>{
+    online = snap.val() === true;
+    if (!online) {
+      confirmedBreak = false;
+      syncChat();
+      showGate('再接続しています…');
+      return;
+    }
+    if (self.seatId) {
+      const number = self.seatId;
+      if (await claim(number)) await publish(true);
+      else {
+        Object.assign(self,{seatId:null,sessionMs:0,breakMs:0,subject:'',goal:''});
+        announce('席を確保できませんでした。空席を選んでください。');
+      }
+    }
+    byId('gate').hidden = true;
+    document.querySelector('main').hidden = false;
+    refresh();
+  });
+}
 let selectedSeat = null;
 let selectedPeer = null;
 let noticeTimer;
@@ -337,7 +478,7 @@ function updatePeerDialog() {
   byId('openChat').hidden = peer.status !== 'break' || !canChat();
 }
 function changeMode() {
-  if (!self.seatId || document.hidden) return;
+  if (!self.seatId || document.hidden || !online) return;
   checkpoint(Date.now());
   self.mode = self.mode === 'focus' ? 'break' : 'focus';
   self.status = self.mode;
@@ -348,10 +489,13 @@ function changeMode() {
 }
 function leaveSeat() {
   const previousSeat = self.seatId;
+  if (!previousSeat) return;
+  disconnectHook?.cancel().catch(()=>{});
   checkpoint(Date.now());
   Object.assign(self,{seatId:null,subject:'',goal:'',sessionMs:0,breakMs:0,mode:'focus',status:'focus'});
   save();
   refresh();
+  api.remove(pathRef('seats/'+previousSeat)).catch(()=>announce('退席の同期に失敗しました'));
   cards.get(previousSeat)?.face.focus();
   announce('退席しました。今日の勉強時間を保存しました');
 }
@@ -376,7 +520,7 @@ function buildCard(seatId,id,old) {
   if (id) number.append(lamp);
   face.append(number);
   article.append(face);
-  const card = {id,article,face,lamp};
+  const card = {id,article,face,lamp,displayName:room.profiles.get(id)?.name};
   if (id) {
     const profile = room.profiles.get(id);
     const person = node('span','person');
@@ -440,7 +584,7 @@ function refresh() {
   for (const seatId of seatIds) {
     const id = occupants.get(seatId);
     let card = cards.get(seatId);
-    if (!card || card.id !== id) card = buildCard(seatId,id,card);
+    if (!card || card.id !== id || (id && card.displayName !== room.profiles.get(id).name)) card = buildCard(seatId,id,card);
     if (id) updateCard(card,room.presence.get(id),now);
   }
   const focusing = [...room.presence.values()].filter(seat => seat.seatId && seat.status === 'focus').length;
@@ -542,13 +686,14 @@ function renderMessages() {
   if (!history.length) lines.append(node('p','muted',direct ? room.profiles.get(recipientId).name+'との個別チャット' : '休憩中のみんなとひと息。'));
   history.forEach(({senderId,text}) => {
     const line = node('p');
-    line.append(node('strong','',room.profiles.get(senderId).name),document.createTextNode(text));
+    line.append(node('strong','',room.profiles.get(senderId)?.name || '退席者'),document.createTextNode(text));
     lines.append(line);
   });
   log.replaceChildren(lines);
   if (atEnd || history.at(-1)?.senderId === selfId) log.scrollTop = log.scrollHeight;
 }
 function syncChat() {
+  listenToChats();
   const open = canChat();
   const panel = byId('chatPanel');
   const wasOpen = !panel.hidden;
@@ -581,61 +726,30 @@ function syncChat() {
     byId('message').value = '';
   }
 }
-function post(senderId,text,peerId = '') {
-  if (room.presence.get(senderId).status !== 'break') return;
-  if (peerId && (!available(peerId) || (senderId !== selfId && senderId !== peerId))) return;
-  if (peerId && !room.directMessages.has(peerId)) room.directMessages.set(peerId,[]);
-  const history = peerId ? room.directMessages.get(peerId) : room.messages;
-  history.push({senderId,text,createdAt:Date.now()});
-  if (history.length > 40) history.shift();
-  if (peerId === recipientId && direct === Boolean(peerId)) renderMessages();
-  else if (canChat() && senderId !== selfId) {
-    unread.set(peerId,(unread.get(peerId) || 0)+1);
-    updateUnread();
-  }
-  if (peerId && senderId === selfId) {
-    const breakToken = activeBreak;
-    const since = room.presence.get(peerId).since;
-    setTimeout(() => {
-      if (available(peerId) && room.presence.get(peerId).since === since && breakToken === activeBreak)
-        post(peerId,choose(['おつかれ！','こっちもひと休みしてるよ ☕','次の勉強も一緒にがんばろう！']),peerId);
-    },1800);
-  }
-}
-function simulatePeer() {
-  const id = choose(peerIds);
-  const seat = room.presence.get(id);
-  const now = Date.now();
-  if (seat.status === 'focus') {
-    seat.sessionMs += elapsed(seat,now);
-    addStudy(id,seat.since,now);
-  }
-  seat.status = choose(seat.status === 'focus' ? ['break','break','away'] :
-    seat.status === 'break' ? ['focus','focus','away'] : ['focus','break']);
-  seat.since = now;
-  seat.streakOffset = 0;
-  seat.breakMs = 0;
-  if (seat.status === 'focus' && Math.random() < .6) {
-    seat.subject = choose(subjects.filter(subject => subject !== seat.subject));
-    seat.goal = choose(goals[seat.subject]);
-  }
-  refresh();
-  setTimeout(simulatePeer,choose([25,34,43,57])*1000);
-}
-function simulateMessage() {
-  const resting = peerIds.filter(id => room.presence.get(id).status === 'break');
-  if (resting.length) post(choose(resting),choose(fixtures));
-  setTimeout(simulateMessage,choose([21,28,42,53])*1000);
-}
-byId('joinForm').addEventListener('submit',event => {
+byId('joinForm').addEventListener('submit',async event => {
   event.preventDefault();
   const fields = ['studentName','subject','goal'].map(byId);
   for (const field of fields) {
     field.value = field.value.trim();
     if (!field.reportValidity()) return;
   }
-  if (self.seatId || [...room.presence.values()].some(seat => seat.seatId === selectedSeat)) return;
+  if (self.seatId) return;
   const [name,subject,goal] = fields.map(field => field.value);
+  if (joining) return;
+  const number = selectedSeat;
+  const submit = event.submitter;
+  if (submit) submit.disabled = true;
+  const claimed = await claim(number);
+  if (submit) submit.disabled = false;
+  if (!claimed || !byId('joinDialog').open || number !== selectedSeat) {
+    if (claimed) {
+      await disconnectHook.cancel();
+      await api.remove(pathRef('seats/'+number));
+    }
+    byId('joinDialog').close();
+    announce('席を確保できませんでした。別の空席を選んでください。');
+    return;
+  }
   room.profiles.get(selfId).name = name;
   Object.assign(self,{seatId:selectedSeat,subject,goal,mode:'focus',status:document.hidden?'away':'focus',since:Date.now()});
   streakBank = 0;
@@ -655,6 +769,12 @@ byId('cheer').addEventListener('click',() => {
   const {seatId} = room.presence.get(selectedPeer);
   const profile = room.profiles.get(selectedPeer);
   byId('peerDialog').close();
+  api.set(pathRef('cheers/'+selectedPeer),api.serverTimestamp()).then(()=>{
+    showStamp(seatId);
+    announce(profile.name+'にスタンプを送りました');
+  }).catch(()=>announce('スタンプを送信できませんでした'));
+});
+function showStamp(seatId) {
   stamps.get(seatId)?.remove();
   const stamp = node('span','stamp','がんばれ！');
   stamp.setAttribute('aria-hidden','true');
@@ -664,8 +784,7 @@ byId('cheer').addEventListener('click',() => {
     stamp.remove();
     if (stamps.get(seatId) === stamp) stamps.delete(seatId);
   },1150);
-  announce(`${profile.name}にスタンプを送りました`);
-});
+}
 byId('resume').onclick = () => {
   if (!canChat()) return;
   changeMode();
@@ -677,7 +796,11 @@ byId('chatForm').addEventListener('submit',event => {
   const message = input.value.trim();
   if (!canChat() || !message) return;
   if (direct && !available(recipientId)) return;
-  post(selfId,message,recipientId);
+  const target = recipientId;
+  api.push(channel(target),{senderId:uid,text:message,createdAt:api.serverTimestamp()}).catch(()=>{
+    if (canChat() && target === recipientId && !input.value) input.value = message;
+    announce('送信できませんでした。休憩状態をご確認ください。');
+  });
   input.value = '';
 });
 document.addEventListener('visibilitychange',() => {
@@ -696,6 +819,7 @@ window.addEventListener('pagehide',() => {
   save();
 });
 window.addEventListener('pageshow',event => {
+  if (event.persisted) location.reload();
   if (!event.persisted || !self.seatId) return;
   self.since = Date.now();
   self.status = document.hidden ? 'away' : self.mode;
@@ -709,14 +833,19 @@ setInterval(() => {
   save();
 },5000);
 setInterval(refresh,1000);
-for (const id of peerIds) {
-  const seat = room.presence.get(id);
-  if (seat.status === 'focus') seat.streakOffset = seat.sessionMs;
+function startRoom() {
+  return connect().catch(error=>{
+    showGate('接続できません。招待リンクと通信環境をご確認ください。'+(error.code || ''));
+  });
 }
-post('yui','少し休憩中。みんなおつかれ！');
-refresh();
-setTimeout(simulatePeer,27_000);
-setTimeout(simulateMessage,17_000);
+if (navigator.locks) {
+  navigator.locks.request('study-room-active',{ifAvailable:true},async lock=>{
+    if (!lock) return showGate('別のタブで自習室を開いています。閉じてから再読み込みしてください。');
+    await startRoom();
+    await new Promise(resolve=>window.addEventListener('pagehide',resolve,{once:true}));
+  });
+} else startRoom();
+window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
