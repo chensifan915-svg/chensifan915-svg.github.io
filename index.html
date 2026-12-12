@@ -1572,10 +1572,13 @@
           // 英語
           if (title.indexOf("ターゲット") !== -1 || title.indexOf("単語") !== -1) add("ターゲット1900");
           if (title.indexOf("Vintage") !== -1 || title.indexOf("ヴィンテージ") !== -1) add("ヴィンテージ");
-          // 国語・情報I・地理（教材名は仮。正式名が決まったらここを直す）
-          if (subj === "国語") add("国語の教材");
+          // 国語・情報I・地理（2026-12-12確定：現代文は過去問・模試、古文・漢文は学校配布教材、地理は手持ちの面白いほどとれる地理）
+          if (title.indexOf("現代文") !== -1) add("現代文の過去問・模試");
+          else if (title.indexOf("古文") !== -1) add("古文単語帳・文法教材（学校）");
+          else if (title.indexOf("漢文") !== -1) add("漢文句法教材（学校）");
+          else if (subj === "国語") add("国語の教材");
           if (subj === "情報I") add("情報Iの教材");
-          if (subj === "地理") add("地理の教材");
+          if (subj === "地理") add("面白いほどとれる地理");
           // 模試・診断
           if (title.indexOf("模試") !== -1 || title.indexOf("診断") !== -1) add("模試の問題・解答");
           // 塾
