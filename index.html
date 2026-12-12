@@ -572,6 +572,14 @@
       .routine-name { flex: 1; font-weight: 700; }
       .routine-val { color: var(--ink-sub); font-weight: 700; white-space: nowrap; }
 
+
+      .routine-col { background: var(--card-soft); border: 2.5px solid var(--line); border-radius: 16px; padding: 12px 12px 10px; }
+      .routine-head { font-size: 15px; }
+      .routine-totals { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 2px; }
+      .routine-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 800; }
+      .routine-row { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 5px 10px; }
+      .routine-emoji { flex: none; font-size: 14px; }
+
       /* ---------- settings ---------- */
       .settings {
         margin-top: 26px;
@@ -775,13 +783,15 @@
         <p class="routine-note">円は24時間時計（上が0時、時計回り）。境目の数字が切り替わる時刻。夜型に合わせて平日は就寝23:30、休日は就寝0:00で勉強多め。</p>
         <div class="routine-grid">
           <div class="routine-col">
-            <div class="routine-head">平日（学校＋塾の日）</div>
-            <svg class="routine-chart" id="routineWeekday" width="250" height="250" viewBox="0 0 250 250"></svg>
+            <div class="routine-head">🏫 平日（学校＋塾の日）</div>
+            <div class="routine-totals" id="routineTotalsWeekday"></div>
+            <svg class="routine-chart" id="routineWeekday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
             <div class="routine-legend" id="routineLegendWeekday"></div>
           </div>
           <div class="routine-col">
-            <div class="routine-head">休日（自習室＋夜は家）</div>
-            <svg class="routine-chart" id="routineHoliday" width="250" height="250" viewBox="0 0 250 250"></svg>
+            <div class="routine-head">✏️ 休日（自習室＋夜は家）</div>
+            <div class="routine-totals" id="routineTotalsHoliday"></div>
+            <svg class="routine-chart" id="routineHoliday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
             <div class="routine-legend" id="routineLegendHoliday"></div>
           </div>
         </div>
@@ -2115,30 +2125,31 @@
     <script>
       // ---------- daily routine chart (night-owl schedule, set 2026-12-12) ----------
       (function () {
+        // [startMin, endMin, name, color, emoji, shortName]
         var WEEKDAY = [
-          [420, 450, "朝の準備・朝食", "#7fb8a4"],
-          [450, 510, "登校", "#9aa5b1"],
-          [510, 895, "学校（授業）", "#e0a458"],
-          [895, 960, "帰宅移動", "#9aa5b1"],
-          [960, 990, "夕食・休憩", "#d9c26a"],
-          [990, 1020, "塾へ移動", "#9aa5b1"],
-          [1020, 1110, "塾の授業", "#e07a5f"],
-          [1110, 1285, "自習", "#4caf7d"],
-          [1285, 1315, "帰宅", "#9aa5b1"],
-          [1315, 1410, "自由時間", "#c48bb8"],
-          [1410, 1860, "睡眠", "#5b7fb8"]
+          [420, 450, "朝の準備・朝食", "#7fb8a4", "☀️", "朝準備"],
+          [450, 510, "登校", "#9aa5b1", "🚃", "登校"],
+          [510, 895, "学校（授業）", "#e0a458", "🏫", "学校"],
+          [895, 960, "帰宅移動", "#9aa5b1", "🚃", "帰宅"],
+          [960, 990, "夕食・休憩", "#d9c26a", "🍚", "夕食"],
+          [990, 1020, "塾へ移動", "#9aa5b1", "🚃", "移動"],
+          [1020, 1110, "塾の授業", "#e07a5f", "📚", "塾"],
+          [1110, 1285, "自習", "#4caf7d", "✏️", "自習"],
+          [1285, 1315, "帰宅", "#9aa5b1", "🏠", "帰宅"],
+          [1315, 1410, "自由時間", "#c48bb8", "🎮", "自由"],
+          [1410, 1860, "睡眠", "#5b7fb8", "🌙", "睡眠"]
         ];
         var HOLIDAY = [
-          [540, 570, "朝の準備・朝食", "#7fb8a4"],
-          [570, 600, "移動", "#9aa5b1"],
-          [600, 780, "勉強（午前）", "#4caf7d"],
-          [780, 825, "昼食", "#d9c26a"],
-          [825, 1080, "勉強（午後）", "#4caf7d"],
-          [1080, 1110, "帰宅", "#9aa5b1"],
-          [1110, 1170, "夕食・休憩", "#d9c26a"],
-          [1170, 1320, "勉強（夜・家）", "#4caf7d"],
-          [1320, 1440, "自由時間", "#c48bb8"],
-          [1440, 1980, "睡眠", "#5b7fb8"]
+          [540, 570, "朝の準備・朝食", "#7fb8a4", "☀️", "朝準備"],
+          [570, 600, "移動", "#9aa5b1", "🚃", "移動"],
+          [600, 780, "勉強（午前）", "#4caf7d", "✏️", "勉強"],
+          [780, 825, "昼食", "#d9c26a", "🍱", "昼食"],
+          [825, 1080, "勉強（午後）", "#4caf7d", "✏️", "勉強"],
+          [1080, 1110, "帰宅", "#9aa5b1", "🏠", "帰宅"],
+          [1110, 1170, "夕食・休憩", "#d9c26a", "🍚", "夕食"],
+          [1170, 1320, "勉強（夜・家）", "#4caf7d", "🌙", "勉強"],
+          [1320, 1440, "自由時間", "#c48bb8", "🎮", "自由"],
+          [1440, 1980, "睡眠", "#5b7fb8", "💤", "睡眠"]
         ];
         function fmtTime(min) {
           min = ((min % 1440) + 1440) % 1440;
@@ -2149,10 +2160,10 @@
           var h = Math.floor(min / 60), m = min % 60;
           return h + "時間" + (m ? m + "分" : "");
         }
-        function draw(svgId, legendId, rows) {
+        function draw(svgId, legendId, totalsId, rows, studyNames) {
           var svg = document.getElementById(svgId);
           if (!svg) return;
-          var cx = 125, cy = 125, r = 84, w = 36;
+          var cx = 125, cy = 125, r = 78, w = 34;
           var ns = "http://www.w3.org/2000/svg";
           function angleOf(min) { return (min / 1440 * 360 - 90) * Math.PI / 180; }
           rows.forEach(function (row) {
@@ -2168,21 +2179,37 @@
             path.setAttribute("stroke-width", w);
             svg.appendChild(path);
           });
+          // short name inside the ring for big slices
+          rows.forEach(function (row) {
+            if (row[1] - row[0] < 120) return;
+            var a = angleOf((row[0] + row[1]) / 2);
+            var text = document.createElementNS(ns, "text");
+            text.setAttribute("x", cx + r * Math.cos(a));
+            text.setAttribute("y", cy + r * Math.sin(a));
+            text.setAttribute("font-size", "12");
+            text.setAttribute("font-weight", "800");
+            text.setAttribute("fill", "#ffffff");
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("dominant-baseline", "middle");
+            text.textContent = row[5];
+            svg.appendChild(text);
+          });
+          // boundary time labels (every boundary, staggered when close)
           var placed = [];
           rows.forEach(function (row) {
             var a = angleOf(row[0]);
-            var lr = r + w / 2 + 13;
+            var lr = r + w / 2 + 11;
             var deg = ((row[0] % 1440) / 1440 * 360);
             placed.forEach(function (p) {
               var diff = Math.abs(p - deg); diff = Math.min(diff, 360 - diff);
-              if (diff < 13) lr += 13;
+              if (diff < 14) lr += 14;
             });
             placed.push(deg);
             var x = cx + lr * Math.cos(a), y = cy + lr * Math.sin(a);
             var text = document.createElementNS(ns, "text");
             text.setAttribute("x", x);
             text.setAttribute("y", y);
-            text.setAttribute("font-size", "10.5");
+            text.setAttribute("font-size", "11");
             text.setAttribute("font-weight", "800");
             text.setAttribute("fill", "currentColor");
             text.setAttribute("text-anchor", Math.cos(a) > 0.25 ? "start" : (Math.cos(a) < -0.25 ? "end" : "middle"));
@@ -2190,19 +2217,58 @@
             text.textContent = fmtTime(row[0]);
             svg.appendChild(text);
           });
+          // center: study total
+          var studyMin = rows.reduce(function (sum, row) {
+            return studyNames.indexOf(row[2]) !== -1 ? sum + (row[1] - row[0]) : sum;
+          }, 0);
+          var c1 = document.createElementNS(ns, "text");
+          c1.setAttribute("x", cx); c1.setAttribute("y", cy - 12);
+          c1.setAttribute("font-size", "13"); c1.setAttribute("font-weight", "800");
+          c1.setAttribute("fill", "currentColor"); c1.setAttribute("text-anchor", "middle");
+          c1.textContent = "✏️ 勉強合計";
+          svg.appendChild(c1);
+          var c2 = document.createElementNS(ns, "text");
+          c2.setAttribute("x", cx); c2.setAttribute("y", cy + 14);
+          c2.setAttribute("font-size", "19"); c2.setAttribute("font-weight", "800");
+          c2.setAttribute("fill", "currentColor"); c2.setAttribute("text-anchor", "middle");
+          c2.textContent = fmtDur(studyMin);
+          svg.appendChild(c2);
+          // current-time marker
+          var now = new Date();
+          var nowMin = now.getHours() * 60 + now.getMinutes();
+          var na = angleOf(nowMin);
+          var dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("cx", cx + r * Math.cos(na));
+          dot.setAttribute("cy", cy + r * Math.sin(na));
+          dot.setAttribute("r", 6);
+          dot.setAttribute("fill", "#e5484d");
+          dot.setAttribute("stroke", "#ffffff");
+          dot.setAttribute("stroke-width", 2.5);
+          svg.appendChild(dot);
+          // totals chips
+          var sleepMin = rows.reduce(function (s, row) { return row[2] === "睡眠" ? s + (row[1] - row[0]) : s; }, 0);
+          var freeMin = rows.reduce(function (s, row) { return row[2] === "自由時間" ? s + (row[1] - row[0]) : s; }, 0);
+          var totals = document.getElementById(totalsId);
+          totals.innerHTML =
+            '<span class="routine-chip">🌙 睡眠 ' + fmtDur(sleepMin) + '</span>' +
+            '<span class="routine-chip">✏️ 勉強 ' + fmtDur(studyMin) + '</span>' +
+            '<span class="routine-chip">🎮 自由 ' + fmtDur(freeMin) + '</span>' +
+            '<span class="routine-chip">🔴 現在 ' + fmtTime(nowMin) + '</span>';
+          // legend
           var legend = document.getElementById(legendId);
           rows.forEach(function (row) {
             var div = document.createElement("div");
             div.className = "routine-row";
             div.innerHTML = '<span class="routine-dot" style="background:' + row[3] + '"></span>' +
+              '<span class="routine-emoji">' + row[4] + '</span>' +
               '<span class="routine-time">' + fmtTime(row[0]) + "〜" + fmtTime(row[1]) + '</span>' +
               '<span class="routine-name">' + row[2] + '</span>' +
               '<span class="routine-val">' + fmtDur(row[1] - row[0]) + '</span>';
             legend.appendChild(div);
           });
         }
-        draw("routineWeekday", "routineLegendWeekday", WEEKDAY);
-        draw("routineHoliday", "routineLegendHoliday", HOLIDAY);
+        draw("routineWeekday", "routineLegendWeekday", "routineTotalsWeekday", WEEKDAY, ["塾の授業", "自習"]);
+        draw("routineHoliday", "routineLegendHoliday", "routineTotalsHoliday", HOLIDAY, ["勉強（午前）", "勉強（午後）", "勉強（夜・家）"]);
       })();
     </script>
   </body>
