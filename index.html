@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>勉強クエストTODO（公開用）</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,44 +14,24 @@
     />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #e9f5ff;
-        --bg-dot: #cfe8fb;
-        --card: #ffffff;
-        --card-soft: #f4faff;
-        --ink: #22304a;
-        --ink-sub: #5b6b87;
-        --line: #7d97b8;
-        --accent: #ffb020;
-        --accent-ink: #5f3c00;
-        --xp: #ff8a3d;
-        --good: #147a4c;
-        --good-ink: #147a4c;
-        --danger: #cf2e33;
-        --chip-bg: #ffffff;
-        --chip-on: #1f6ae0;
-        --shadow: 0 3px 0 rgba(34, 48, 74, 0.08), 0 10px 24px rgba(34, 48, 74, 0.08);
-        --radius: 20px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #131a2c;
-          --bg-dot: #1d2947;
-          --card: #1e2947;
-          --card-soft: #243354;
-          --ink: #eef3ff;
-          --ink-sub: #a7b6d4;
-          --line: #5b74a8;
-          --accent: #ffb020;
-          --accent-ink: #ffd97a;
-          --xp: #ffa25e;
-          --good: #147a4c;
-          --good-ink: #3ddc8e;
-          --danger: #ff6b70;
-          --chip-bg: #1e2947;
-          --chip-on: #1f6ae0;
-          --shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 10px 24px rgba(0, 0, 0, 0.3);
-        }
+        color-scheme: dark;
+        --bg: #101522;
+        --bg-dot: #1a2232;
+        --card: #1c2536;
+        --card-soft: #273247;
+        --ink: #f5f7ff;
+        --ink-sub: #b8c4d8;
+        --line: #8492ad;
+        --accent: #f8d66d;
+        --accent-ink: #152033;
+        --xp: #ffab70;
+        --good: #80ddae;
+        --good-ink: #80ddae;
+        --danger: #ff9ba9;
+        --chip-bg: #1c2536;
+        --chip-on: #91b8ff;
+        --shadow: none;
+        --radius: 24px;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
@@ -59,21 +39,27 @@
         font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
           "Noto Sans JP", sans-serif;
         background-color: var(--bg);
-        background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
-        background-size: 26px 26px;
+        background-image:
+          radial-gradient(circle, var(--bg-dot) 1.2px, transparent 1.3px),
+          radial-gradient(ellipse at 85% 0%, #18243a 0%, transparent 60%),
+          radial-gradient(ellipse at 0% 100%, #1a1d32 0%, transparent 55%);
+        background-size: 18px 18px, 100% 100%, 100% 100%;
+        background-attachment: fixed;
         color: var(--ink);
         -webkit-font-smoothing: antialiased;
         line-height: 1.6;
         padding: 14px 14px 40px;
       }
       button { font-family: inherit; cursor: pointer; min-height: 44px; }
-      :focus-visible { outline: 3px solid var(--chip-on); outline-offset: 2px; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .pack-title, .start-title, .routine h2, .settings h2 { border-left: 5px solid var(--accent); padding-left: 12px; border-radius: 3px; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
       .wrap { max-width: 640px; margin: 0 auto; }
 
       /* ---------- header / status ---------- */
       .status {
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: 24px;
         box-shadow: var(--shadow);
         padding: 16px;
@@ -115,7 +101,7 @@
       /* ---------- pixel avatar ---------- */
       .avatar-wrap {
         flex: 0 0 auto;
-        background: none; border: none; padding: 0; min-height: 0;
+        background: radial-gradient(circle at 50% 38%, rgba(248, 214, 109, 0.16) 0%, transparent 70%); border: none; padding: 0; min-height: 0;
         display: flex; flex-direction: column; align-items: center; gap: 5px;
         -webkit-tap-highlight-color: transparent;
       }
@@ -123,7 +109,7 @@
         position: relative;
         width: 76px; height: 76px;
         border-radius: 18px;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         background:
           radial-gradient(rgba(47, 125, 246, 0.14) 1.6px, transparent 1.7px),
           var(--card-soft);
@@ -150,11 +136,8 @@
       }
       .avatar-name {
         font-size: 14px; font-weight: 800; color: var(--ink);
-        background: #fff3d6; border: 2px solid #ffd97a; color: #8a5a00;
+        background: var(--accent); border: 2px solid var(--accent); color: #152033;
         border-radius: 999px; padding: 1px 9px; line-height: 1.5; white-space: nowrap;
-      }
-      @media (prefers-color-scheme: dark) {
-        .avatar-name { background: #3d3418; border-color: #8a6d1f; color: #ffd97a; }
       }
       .evo-strip {
         margin-top: 12px;
@@ -195,13 +178,10 @@
       .evo-item .evo-req { font-size: 14px; font-weight: 700; color: var(--ink-sub); }
       .evo-item .evo-state { flex: 0 0 auto; font-size: 14px; font-weight: 800; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
       .evo-item.current { border-color: var(--accent); box-shadow: 0 0 12px rgba(255, 176, 32, 0.45); }
-      .evo-item.current .evo-state { background: var(--accent); color: #4a2f00; }
-      .evo-item.unlocked .evo-state { background: #e3f6ec; color: #0d7a47; border: 1.5px solid #9fe3c0; }
+      .evo-item.current .evo-state { background: var(--accent); color: #152033; }
+      .evo-item.unlocked .evo-state { background: var(--good); color: #152033; border: 1.5px solid var(--good); }
       .evo-item.locked .evo-state { background: var(--card); color: var(--ink-sub); border: 1.5px solid var(--line); }
       .evo-item.locked .evo-form-name { color: var(--ink-sub); }
-      @media (prefers-color-scheme: dark) {
-        .evo-item.unlocked .evo-state { background: #173d2a; color: #7fe6b2; border-color: #2c6b47; }
-      }
       .evo-next-note { font-size: 15.5px; font-weight: 800; color: var(--ink); margin: 0 0 14px; }
       .evo-next-note b { color: var(--xp); }
       /* evolution celebration */
@@ -236,7 +216,7 @@
         flex: 0 0 auto;
         min-width: 58px; min-height: 58px;
         border-radius: 18px;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--chip-bg);
         color: var(--ink);
         display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -248,14 +228,14 @@
       .chip .chip-date { font-size: 16px; line-height: 1.1; }
       .chip .chip-dow { font-size: 14px; color: var(--ink-sub); line-height: 1.1; }
       .chip .chip-prog { font-size: 13px; color: var(--ink-sub); line-height: 1.1; font-weight: 700; }
-      .chip.on { background: var(--chip-on); border-color: var(--chip-on); color: #fff; }
+      .chip.on { background: var(--chip-on); border-color: var(--chip-on); color: #152033; }
       .chip.on .chip-dow, .chip.on .chip-prog { color: #dceaff; }
       .chip.done { border-color: var(--good); }
       .chip.done::after {
         content: "✓";
         position: absolute; top: -8px; right: -6px;
         width: 20px; height: 20px; border-radius: 50%;
-        background: var(--good); color: #fff;
+        background: var(--good); color: #152033;
         font-size: 14.5px; font-weight: 800;
         display: flex; align-items: center; justify-content: center;
         border: 2px solid var(--bg);
@@ -278,12 +258,8 @@
         border-radius: 999px; padding: 4px 11px;
         background: var(--card); border: 2px solid var(--line); color: var(--ink-sub);
       }
-      .badge.phase { background: #fff3d6; border-color: #ffd97a; color: #8a5a00; }
-      .badge.label { background: #e3f6ec; border-color: #9fe3c0; color: #0d7a47; }
-      @media (prefers-color-scheme: dark) {
-        .badge.phase { background: #3d3418; border-color: #8a6d1f; color: #ffd97a; }
-        .badge.label { background: #173d2a; border-color: #2c6b47; color: #7fe6b2; }
-      }
+      .badge.phase { background: var(--accent); border-color: var(--accent); color: #152033; }
+      .badge.label { background: var(--good); border-color: var(--good); color: #152033; }
       .day-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
       .day-progress .dp-bar {
         flex: 1; height: 12px; border-radius: 999px;
@@ -298,7 +274,7 @@
       /* ---------- belongings (pack) ---------- */
       .pack {
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 13px 14px 11px;
@@ -311,7 +287,7 @@
       .pack-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
       .pack-item {
         display: inline-flex; align-items: center; gap: 8px;
-        border: 2.5px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--card-soft);
         color: var(--ink);
         border-radius: 999px;
@@ -324,10 +300,10 @@
       .pack-item .pack-box {
         flex: 0 0 auto;
         width: 24px; height: 24px; border-radius: 50%;
-        border: 2.5px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--card);
         display: grid; place-content: center;
-        font-size: 15px; font-weight: 800; color: #fff;
+        font-size: 15px; font-weight: 800; color: #152033;
         transition: background 0.2s, border-color 0.2s;
       }
       .pack-item.on { border-color: var(--good); background: var(--card); opacity: 0.75; }
@@ -337,7 +313,7 @@
       /* ---------- start check ---------- */
       .start {
         background: var(--card);
-        border: 3px solid var(--accent);
+        border: 2px solid var(--accent);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 14px 14px 13px;
@@ -348,7 +324,7 @@
       .tier-row { display: flex; gap: 8px; margin-top: 8px; }
       .tier-btn {
         flex: 1 1 0;
-        border: 2.5px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--card-soft);
         color: var(--ink);
         border-radius: 14px;
@@ -378,15 +354,15 @@
         -webkit-tap-highlight-color: transparent;
         transition: background 0.2s, color 0.2s;
       }
-      .start-btn.ready { background: var(--good); color: #fff; }
-      .start-btn.done { background: var(--good); color: #fff; }
+      .start-btn.ready { background: var(--good); color: #152033; }
+      .start-btn.done { background: var(--good); color: #152033; }
 
       /* ---------- task cards ---------- */
       .tasks { display: flex; flex-direction: column; gap: 10px; }
       .task {
         display: flex; align-items: stretch; gap: 0;
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         overflow: hidden;
@@ -405,7 +381,7 @@
         flex: 0 0 auto;
         width: 34px; height: 34px; margin: 0;
         border-radius: 50%;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--card-soft);
         display: grid; place-content: center;
         cursor: pointer;
@@ -413,7 +389,7 @@
       }
       .task input[type="checkbox"]::after {
         content: "✓";
-        font-size: 19px; font-weight: 800; color: #fff;
+        font-size: 19px; font-weight: 800; color: #152033;
         transform: scale(0);
         transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
@@ -504,7 +480,7 @@
       .detail-row dd .xp-val { color: var(--xp); }
       .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; }
       .detail-actions .btn { flex: 1 1 auto; }
-      .btn.done-btn { background: var(--good); border-color: var(--good); color: #fff; }
+      .btn.done-btn { background: var(--good); border-color: var(--good); color: #152033; }
       .detail-howto {
         background: var(--card-soft);
         border: 2px solid var(--line);
@@ -539,7 +515,7 @@
         display: none;
         margin-top: 14px;
         background: var(--good);
-        color: #fff;
+        color: #152033;
         border-radius: var(--radius);
         padding: 16px;
         text-align: center;
@@ -558,7 +534,7 @@
       .routine {
         margin-top: 26px;
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 16px;
@@ -577,7 +553,7 @@
       .routine-val { color: var(--ink-sub); font-weight: 700; white-space: nowrap; }
 
 
-      .routine-col { background: var(--card-soft); border: 2.5px solid var(--line); border-radius: 16px; padding: 12px 12px 10px; }
+      .routine-col { background: var(--card-soft); border: 2px solid var(--line); border-radius: 16px; padding: 12px 12px 10px; }
       .routine-head { font-size: 16px; }
       .routine-totals { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 2px; }
       .routine-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 14.5px; font-weight: 800; }
@@ -588,7 +564,7 @@
       .settings {
         margin-top: 26px;
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 16px;
@@ -597,21 +573,21 @@
       .settings .row { display: flex; flex-wrap: wrap; gap: 10px; }
       .btn {
         border-radius: 999px;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         background: var(--card-soft);
         color: var(--ink);
         font-size: 16px; font-weight: 800;
         padding: 9px 18px;
         min-height: 44px;
       }
-      .btn.primary { background: var(--chip-on); border-color: var(--chip-on); color: #fff; }
+      .btn.primary { background: var(--chip-on); border-color: var(--chip-on); color: #152033; }
       .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
       .settings .note { font-size: 14.5px; font-weight: 700; color: var(--ink-sub); margin-top: 12px; line-height: 1.6; }
 
       /* ---------- auth bar ---------- */
       .auth-bar {
         background: var(--card);
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         border-radius: 20px;
         box-shadow: var(--shadow);
         padding: 10px 12px;
@@ -623,7 +599,7 @@
       .btn-google {
         display: inline-flex; align-items: center; gap: 8px;
         background: #fff; color: #22304a;
-        border: 3px solid var(--line); border-radius: 999px;
+        border: 2px solid var(--line); border-radius: 999px;
         font-size: 16px; font-weight: 800; padding: 8px 16px; min-height: 44px;
       }
       .btn-google svg { flex: 0 0 auto; }
@@ -646,7 +622,7 @@
       .sheet {
         background: var(--card);
         border-radius: 26px;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
         box-shadow: var(--shadow);
         max-width: 420px; width: 100%;
         padding: 24px 22px;
@@ -1239,14 +1215,22 @@
       ];
 
       var SUBJECT_STYLE = {
-        "数学":   { bg: "#dbeafe", fg: "#1d4ed8", bar: "#2563eb" },
-        "数学III": { bg: "#f3e8ff", fg: "#7e22ce", bar: "#9333ea" },
-        "物理":   { bg: "#dcfce7", fg: "#15803d", bar: "#16a34a" },
-        "化学":   { bg: "#ffedd5", fg: "#c2410c", bar: "#ea580c" },
-        "英語":   { bg: "#fce7f3", fg: "#be185d", bar: "#db2777" },
-        "塾":     { bg: "#e5e7eb", fg: "#374151", bar: "#6b7280" },
-        "その他": { bg: "#fef9c3", fg: "#a16207", bar: "#eab308" }
+        "数学":   { bg: "#b6a4ff", fg: "#152033", bar: "#b6a4ff" },
+        "英語":   { bg: "#85cbff", fg: "#152033", bar: "#85cbff" },
+        "物理":   { bg: "#7ce0db", fg: "#152033", bar: "#7ce0db" },
+        "化学":   { bg: "#b6e78a", fg: "#152033", bar: "#b6e78a" },
+        "国語":   { bg: "#f5a9cc", fg: "#152033", bar: "#f5a9cc" },
+        "地理":   { bg: "#f6d18a", fg: "#152033", bar: "#f6d18a" },
+        "情報I":  { bg: "#c4b2e6", fg: "#152033", bar: "#c4b2e6" },
+        "塾":     { bg: "#ffa9a0", fg: "#152033", bar: "#ffa9a0" },
+        "その他": { bg: "#bec9da", fg: "#152033", bar: "#bec9da" }
       };
+      function subjectStyle(subj) {
+        if (SUBJECT_STYLE[subj]) return SUBJECT_STYLE[subj];
+        if (subj.indexOf("数学") === 0) return SUBJECT_STYLE["数学"];
+        if (subj.indexOf("英語") === 0) return SUBJECT_STYLE["英語"];
+        return SUBJECT_STYLE["その他"];
+      }
       var LEVEL_NAMES = ["見習い","かけだし冒険者","勉強戦士","集中マスター","問題解きの達人","努力の天才","受験マスター","神戸大マスター"];
 
       /* ================= pixel avatar evolution =================
@@ -1788,7 +1772,7 @@
         tasksEl.innerHTML = "";
         day.tasks.forEach(function (t, i) {
           var id = taskId(day.date, i);
-          var st = SUBJECT_STYLE[t[2]] || SUBJECT_STYLE["その他"];
+          var st = subjectStyle(t[2]);
           var xp = xpFor(t[0], t[1]);
           var card = document.createElement("div");
           card.className = "task" + (state.checked[id] ? " checked" : "");
@@ -1883,7 +1867,7 @@
         var t = day.tasks[i];
         if (!t) return;
         detailCtx = { day: day, index: i };
-        var st = SUBJECT_STYLE[t[2]] || SUBJECT_STYLE["その他"];
+        var st = subjectStyle(t[2]);
         var xp = xpFor(t[0], t[1]);
         var dt = parseDate(day.date);
         $("detailTopbar").style.background = st.bar;
@@ -2134,29 +2118,29 @@
       (function () {
         // [startMin, endMin, name, color, emoji, shortName]
         var WEEKDAY = [
-          [420, 450, "朝の準備・朝食", "#7fb8a4", "☀️", "朝準備"],
-          [450, 510, "登校", "#9aa5b1", "🚃", "登校"],
-          [510, 895, "学校（授業）", "#e0a458", "🏫", "学校"],
-          [895, 960, "帰宅移動", "#9aa5b1", "🚃", "帰宅"],
-          [960, 990, "夕食・休憩", "#d9c26a", "🍚", "夕食"],
-          [990, 1020, "塾へ移動", "#9aa5b1", "🚃", "移動"],
-          [1020, 1110, "塾の授業", "#e07a5f", "📚", "塾"],
-          [1110, 1285, "自習", "#4caf7d", "✏️", "自習"],
-          [1285, 1315, "帰宅", "#9aa5b1", "🏠", "帰宅"],
-          [1315, 1410, "自由時間", "#c48bb8", "🎮", "自由"],
-          [1410, 1860, "睡眠", "#5b7fb8", "🌙", "睡眠"]
+          [420, 450, "朝の準備・朝食", "#7ce0db", "☀️", "朝準備"],
+          [450, 510, "登校", "#bec9da", "🚃", "登校"],
+          [510, 895, "学校（授業）", "#f6d18a", "🏫", "学校"],
+          [895, 960, "帰宅移動", "#bec9da", "🚃", "帰宅"],
+          [960, 990, "夕食・休憩", "#f8d66d", "🍚", "夕食"],
+          [990, 1020, "塾へ移動", "#bec9da", "🚃", "移動"],
+          [1020, 1110, "塾の授業", "#ffa9a0", "📚", "塾"],
+          [1110, 1285, "自習", "#80ddae", "✏️", "自習"],
+          [1285, 1315, "帰宅", "#bec9da", "🏠", "帰宅"],
+          [1315, 1410, "自由時間", "#f5a9cc", "🎮", "自由"],
+          [1410, 1860, "睡眠", "#91b8ff", "🌙", "睡眠"]
         ];
         var HOLIDAY = [
-          [540, 570, "朝の準備・朝食", "#7fb8a4", "☀️", "朝準備"],
-          [570, 600, "移動", "#9aa5b1", "🚃", "移動"],
-          [600, 780, "勉強（午前）", "#4caf7d", "✏️", "勉強"],
-          [780, 825, "昼食", "#d9c26a", "🍱", "昼食"],
-          [825, 1080, "勉強（午後）", "#4caf7d", "✏️", "勉強"],
-          [1080, 1110, "帰宅", "#9aa5b1", "🏠", "帰宅"],
-          [1110, 1170, "夕食・休憩", "#d9c26a", "🍚", "夕食"],
-          [1170, 1320, "勉強（夜・家）", "#4caf7d", "🌙", "勉強"],
-          [1320, 1440, "自由時間", "#c48bb8", "🎮", "自由"],
-          [1440, 1980, "睡眠", "#5b7fb8", "💤", "睡眠"]
+          [540, 570, "朝の準備・朝食", "#7ce0db", "☀️", "朝準備"],
+          [570, 600, "移動", "#bec9da", "🚃", "移動"],
+          [600, 780, "勉強（午前）", "#80ddae", "✏️", "勉強"],
+          [780, 825, "昼食", "#f8d66d", "🍱", "昼食"],
+          [825, 1080, "勉強（午後）", "#80ddae", "✏️", "勉強"],
+          [1080, 1110, "帰宅", "#bec9da", "🏠", "帰宅"],
+          [1110, 1170, "夕食・休憩", "#f8d66d", "🍚", "夕食"],
+          [1170, 1320, "勉強（夜・家）", "#80ddae", "🌙", "勉強"],
+          [1320, 1440, "自由時間", "#f5a9cc", "🎮", "自由"],
+          [1440, 1980, "睡眠", "#91b8ff", "💤", "睡眠"]
         ];
         function fmtTime(min) {
           min = ((min % 1440) + 1440) % 1440;
@@ -2195,7 +2179,7 @@
             text.setAttribute("y", cy + r * Math.sin(a));
             text.setAttribute("font-size", "13");
             text.setAttribute("font-weight", "800");
-            text.setAttribute("fill", "#ffffff");
+            text.setAttribute("fill", "#152033");
             text.setAttribute("text-anchor", "middle");
             text.setAttribute("dominant-baseline", "middle");
             text.textContent = row[5];
@@ -2248,7 +2232,7 @@
           dot.setAttribute("cx", cx + r * Math.cos(na));
           dot.setAttribute("cy", cy + r * Math.sin(na));
           dot.setAttribute("r", 6);
-          dot.setAttribute("fill", "#e5484d");
+          dot.setAttribute("fill", "#ff9ba9");
           dot.setAttribute("stroke", "#ffffff");
           dot.setAttribute("stroke-width", 2.5);
           svg.appendChild(dot);
