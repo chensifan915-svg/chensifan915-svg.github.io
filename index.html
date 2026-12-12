@@ -668,22 +668,22 @@
           grid-template-columns: 380px minmax(0, 1fr);
           grid-template-areas:
             "auth auth"
-            "status day"
-            "chips tasks"
-            "start tasks"
-            "pack tasks"
-            "pack banner"
+            "side day"
+            "side tasks"
+            "side banner"
             "routine routine"
             "settings settings";
           column-gap: 22px;
           align-items: start;
         }
         .auth-bar { grid-area: auth; }
-        .status { grid-area: status; }
-        .chips { grid-area: chips; }
+        .side {
+          grid-area: side;
+          display: flex; flex-direction: column; gap: 14px;
+          position: sticky; top: 24px;
+        }
+        .side > * { margin-top: 0; }
         .day-head { grid-area: day; margin-top: 0; }
-        .start { grid-area: start; }
-        .pack { grid-area: pack; }
         .tasks { grid-area: tasks; }
         .clear-banner { grid-area: banner; }
         .routine { grid-area: routine; }
@@ -715,6 +715,7 @@
         </div>
       </div>
 
+      <div class="side">
       <!-- status header -->
       <section class="status" aria-label="ステータス">
         <div class="status-top">
@@ -788,6 +789,8 @@
         </div>
         <div class="pack-list" id="packList"></div>
       </section>
+
+      </div>
 
       <section class="tasks" id="tasks"></section>
 
