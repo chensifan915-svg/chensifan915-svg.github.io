@@ -653,6 +653,44 @@
         .avatar-art, .avatar-sparkle, .evo-big-art, .evo-sparkles { animation: none; }
         .clear-banner.show, .sheet, .overlay .sheet.detail-sheet { animation: none; }
       }
+
+      /* ---------- wide screens (PC / landscape) ---------- */
+      @media (min-width: 700px) {
+        .wrap { max-width: 760px; }
+        .pack-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pack-item { margin-bottom: 0; }
+      }
+      @media (min-width: 1024px) {
+        body { padding: 28px 24px 64px; }
+        .wrap {
+          max-width: 1120px;
+          display: grid;
+          grid-template-columns: 380px minmax(0, 1fr);
+          grid-template-areas:
+            "auth auth"
+            "status day"
+            "chips tasks"
+            "start tasks"
+            "pack tasks"
+            "pack banner"
+            "routine routine"
+            "settings settings";
+          column-gap: 22px;
+          align-items: start;
+        }
+        .auth-bar { grid-area: auth; }
+        .status { grid-area: status; }
+        .chips { grid-area: chips; }
+        .day-head { grid-area: day; margin-top: 0; }
+        .start { grid-area: start; }
+        .pack { grid-area: pack; }
+        .tasks { grid-area: tasks; }
+        .clear-banner { grid-area: banner; }
+        .routine { grid-area: routine; }
+        .settings { grid-area: settings; }
+        .pack-list { grid-template-columns: 1fr; }
+        .task .title { font-size: 17px; }
+      }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
