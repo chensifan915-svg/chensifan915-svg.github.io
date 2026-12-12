@@ -367,10 +367,14 @@ async function claim(number) {
   try {
     const result = await api.runTransaction(seat,owner => !owner || owner === uid ? uid : undefined,{applyLocally:false});
     if (!result.committed) return false;
-    disconnectHook = api.onDisconnect(api.ref(db,invite));
-    await disconnectHook.update({['seats/'+number]:null,['users/'+uid+'/status']:'offline'});
+    disconnectHook = api.onDisconnect(seat);
+    await disconnectHook.remove();
+    const member = pathRef('users/'+uid);
+    await api.set(member,{...presenceData(),seatId:'0',status:'offline'});
+    await api.onDisconnect(api.child(member,'status')).set('offline');
     return true;
-  } catch {
+  } catch (error) {
+    console.warn('Seat reservation failed',error.code || error.name);
     await api.remove(seat).catch(()=>{});
     return false;
   } finally { joining = false; }
@@ -491,6 +495,7 @@ function leaveSeat() {
   const previousSeat = self.seatId;
   if (!previousSeat) return;
   disconnectHook?.cancel().catch(()=>{});
+  api.onDisconnect(pathRef("users/"+uid+"/status")).cancel().catch(()=>{});
   checkpoint(Date.now());
   Object.assign(self,{seatId:null,subject:'',goal:'',sessionMs:0,breakMs:0,mode:'focus',status:'focus'});
   save();
@@ -739,6 +744,7 @@ byId('joinForm').addEventListener('submit',async event => {
   const number = selectedSeat;
   const submit = event.submitter;
   if (submit) submit.disabled = true;
+  room.profiles.get(selfId).name = name;
   const claimed = await claim(number);
   if (submit) submit.disabled = false;
   if (!claimed || !byId('joinDialog').open || number !== selectedSeat) {
@@ -750,7 +756,6 @@ byId('joinForm').addEventListener('submit',async event => {
     announce('席を確保できませんでした。別の空席を選んでください。');
     return;
   }
-  room.profiles.get(selfId).name = name;
   Object.assign(self,{seatId:selectedSeat,subject,goal,mode:'focus',status:document.hidden?'away':'focus',since:Date.now()});
   streakBank = 0;
   save();
