@@ -692,6 +692,95 @@
         .routine-chart { width: 340px; }
         .routine-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       }
+
+      /* ---------- Apple-style feel (apple-design skill, emilkowalski/skills, MIT) ----------
+         Principles applied: respond on pointer-down (:active, no tap delay),
+         critically-damped spring-like easing, translucent materials with depth,
+         size-specific tracking, reduced-motion/transparency fallbacks.
+         Midnight Quest colors, 2px borders, 44px targets and focus ring are kept. */
+      :root {
+        --spring: cubic-bezier(0.32, 0.72, 0, 1);
+        --spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
+        --spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
+      }
+      body { font-optical-sizing: auto; }
+      .day-title, .sheet h2, .detail-title, .level-name { letter-spacing: -0.01em; }
+      button, .chip, .pack-item, .tier-btn, .start-btn, .btn, .btn-google,
+      .detail-close, .avatar-wrap, .task label {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      button, .chip, .pack-item, .tier-btn, .start-btn, .btn, .btn-google, .detail-close {
+        transition: transform 0.18s var(--spring), filter 0.18s var(--spring),
+          background-color 0.2s var(--spring-soft), border-color 0.2s var(--spring-soft),
+          color 0.2s var(--spring-soft), opacity 0.2s var(--spring-soft);
+      }
+      /* Feedback lives on the press, instantly (pointer-down), and springs back on release */
+      button:active, .btn:active, .btn-google:active, .detail-close:active {
+        transform: scale(0.97);
+        filter: brightness(1.14);
+        transition-duration: 0.08s;
+      }
+      .chip:active, .pack-item:active, .tier-btn:active { transform: scale(0.95); filter: brightness(1.14); transition-duration: 0.08s; }
+      .start-btn:active { transform: scale(0.985); filter: brightness(1.1); transition-duration: 0.08s; }
+      .avatar-wrap:active .avatar-frame { transform: scale(0.95); }
+      .avatar-frame { transition: transform 0.25s var(--spring-bounce); }
+      @media (hover: hover) and (pointer: fine) {
+        button:hover, .chip:hover, .pack-item:hover, .tier-btn:hover { filter: brightness(1.08); }
+        .task:hover { border-color: #9fb0cc; }
+      }
+      /* Cards: quiet depth — bright top edge (light catching the material) + soft shadow.
+         Borders stay 2px var(--line) so contrast rules are unchanged. */
+      .status, .auth-bar, .pack, .start, .task, .routine, .settings {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px rgba(0, 0, 0, 0.18);
+      }
+      .task { transition: transform 0.2s var(--spring), opacity 0.25s var(--spring-soft), border-color 0.2s var(--spring-soft); }
+      .task:active { transform: scale(0.99); }
+      .task input[type="checkbox"] { transition: transform 0.18s var(--spring-bounce), background-color 0.18s var(--spring-soft), border-color 0.18s var(--spring-soft); }
+      .task input[type="checkbox"]:active { transform: scale(0.85); transition-duration: 0.08s; }
+      /* Date chips: momentum scroll with gentle snapping */
+      .chips { scroll-snap-type: x proximity; }
+      .chip { scroll-snap-align: start; }
+      /* Sheets/modals: translucent material over a dimmed, blurred scrim.
+         Background stays near-solid (0.94) so text contrast is preserved. */
+      .overlay {
+        background: rgba(10, 15, 26, 0.55);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        backdrop-filter: blur(14px) saturate(160%);
+      }
+      .overlay.show { animation: overlayIn 0.25s var(--spring-soft); }
+      @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+      .sheet {
+        background: rgba(28, 37, 54, 0.94);
+        -webkit-backdrop-filter: blur(20px) saturate(170%);
+        backdrop-filter: blur(20px) saturate(170%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 48px rgba(0, 0, 0, 0.4);
+        animation: sheetIn 0.38s var(--spring);
+      }
+      @keyframes sheetIn {
+        from { transform: translateY(24px) scale(0.97); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+      }
+      .overlay .sheet.detail-sheet { animation: slideUp 0.42s var(--spring); }
+      @keyframes slideUp {
+        from { transform: translateY(56px); opacity: 0.4; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      .clear-banner.show { animation: popIn 0.45s var(--spring-bounce); }
+      ::selection { background: rgba(145, 184, 255, 0.45); }
+      /* Reduced transparency / more contrast: solid materials, no blur */
+      @media (prefers-reduced-transparency: reduce) {
+        .overlay { background: rgba(10, 15, 26, 0.82); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .sheet { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      }
+      @media (prefers-contrast: more) {
+        .sheet { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .overlay.show, .sheet, .overlay .sheet.detail-sheet { animation: none; }
+        button:active, .chip:active, .pack-item:active, .tier-btn:active,
+        .start-btn:active, .task:active { transform: none; }
+      }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
