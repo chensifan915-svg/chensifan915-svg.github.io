@@ -858,6 +858,46 @@
       .reveal3d{opacity:0;transform:translateY(26px)}
       .reveal3d.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
       @media(prefers-reduced-motion:reduce){.reveal3d{opacity:1;transform:none}.hero-scroll::after{animation:none}#quest3d{display:none}}
+    
+      /* ===== B案タスクリスト作り直し: クエストマップ (2026-12-26) ===== */
+      .tasks{position:relative;gap:16px;margin-top:20px;padding:10px 0 14px}
+      .tasks::before{content:"";position:absolute;left:26px;top:8px;bottom:8px;width:5px;border-radius:99px;background:rgba(145,184,255,.28);box-shadow:inset 0 0 0 1px rgba(145,184,255,.35)}
+      .tasks::after{content:"";position:absolute;left:26px;top:8px;width:5px;height:var(--quest-progress,0%);max-height:calc(100% - 16px);border-radius:99px;background:linear-gradient(180deg,#80ddae,#f8d66d);box-shadow:0 0 14px rgba(248,214,109,.75);transition:height .6s cubic-bezier(.22,1,.36,1)}
+      .task{position:relative;margin-left:68px;overflow:visible;border-radius:20px}
+      .task::before{content:"";position:absolute;left:-40px;top:50%;width:40px;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--subj,#91b8ff),transparent)}
+      .task .node{pointer-events:none;position:absolute;left:-68px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;z-index:2;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(24,33,52,.95) 62%);border:3px solid var(--subj,#91b8ff);box-shadow:0 0 0 4px rgba(7,11,22,.85),0 8px 22px rgba(0,0,0,.45)}
+      .task .node-icon{font-size:21px;font-weight:800;line-height:1;color:var(--subj,#91b8ff)}
+      .task label{min-height:76px;padding:14px 16px 14px 14px}
+      .task input[type="checkbox"]{width:44px;height:44px;border-width:3px;border-color:var(--subj,#8492ad)}
+      .task .time{font-size:17px;color:#f5f7ff;letter-spacing:.02em}
+      .task .title{font-size:17px}
+      .task .xp{border-color:rgba(248,214,109,.65);color:#ffe9a8;background:rgba(248,214,109,.12)}
+      .now-badge{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:#f8d66d;color:#152033}
+      .now-badge.next{background:#91b8ff}
+      .task.is-now{border-color:#f8d66d!important;box-shadow:0 0 0 2px rgba(248,214,109,.55),0 16px 38px rgba(0,0,0,.45);transform:translateX(4px)}
+      .task.is-now .node{border-color:#f8d66d;animation:nodePulse 1.8s ease-in-out infinite}
+      .task.is-now .node-icon{color:#ffe9a8}
+      .task.is-next{border-style:dashed!important}
+      @keyframes nodePulse{0%,100%{box-shadow:0 0 0 4px rgba(7,11,22,.85),0 0 0 0 rgba(248,214,109,.55)}50%{box-shadow:0 0 0 4px rgba(7,11,22,.85),0 0 0 12px rgba(248,214,109,0)}}
+      .task.checked{opacity:.82}
+      .task.checked .node{background:radial-gradient(circle at 35% 30%,#d9ffe9,#80ddae 65%);border-color:#80ddae;box-shadow:0 0 0 4px rgba(7,11,22,.85),0 0 20px rgba(128,221,174,.8)}
+      .task.checked .node-icon{color:#152033}
+      .task.checked::before{background:linear-gradient(90deg,#80ddae,transparent)}
+      @media(min-width:700px){
+        .task:nth-child(even){margin-left:96px}
+        .task:nth-child(even)::before{left:-68px;width:68px}
+        .task:nth-child(even) .node{left:-96px}
+      }
+      @media(max-width:420px){
+        .task{margin-left:60px}
+        .task .node{left:-60px;width:50px;height:50px}
+        .task::before{left:-32px;width:32px}
+        .tasks::before,.tasks::after{left:23px}
+        .task label{padding:12px 12px 12px 10px;gap:10px}
+        .task .xp{font-size:13px;padding:3px 8px}
+      }
+      .report-task{background:rgba(24,33,52,.86);border:1px solid rgba(145,184,255,.4);border-radius:16px}
+      @media(prefers-reduced-motion:reduce){.task.is-now .node{animation:none}.tasks::after{transition:none}.task.is-now{transform:none}}
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -6892,6 +6932,23 @@
         if (subj.indexOf("英語") === 0) return SUBJECT_STYLE["英語"];
         return SUBJECT_STYLE["その他"];
       }
+
+      function subjectIcon(subj) {
+        if (subj.indexOf("数学") === 0) return "∑";
+        if (subj.indexOf("英語") === 0) return "A";
+        if (subj === "物理" || subj === "理科") return "Ω";
+        if (subj === "化学") return "⚗";
+        if (subj === "国語") return "文";
+        if (subj === "地理") return "◎";
+        if (subj.indexOf("情報") === 0) return "&lt;/&gt;";
+        if (subj === "塾") return "塾";
+        if (subj === "移動") return "➤";
+        if (subj === "休憩") return "☕";
+        if (subj === "夕食" || subj === "昼食") return "🍽";
+        if (subj === "準備") return "🎒";
+        if (subj === "買い物") return "🛒";
+        return "✦";
+      }
       var LEVEL_NAMES = ["見習い","かけだし冒険者","勉強戦士","集中マスター","問題解きの達人","努力の天才","受験マスター","神戸大マスター"];
 
       /* ================= pixel avatar evolution =================
@@ -7438,21 +7495,36 @@
         renderPack(day);
 
         tasksEl.innerHTML = "";
+        tasksEl.setAttribute("aria-label", "この日のやることリスト");
+        tasksEl.style.setProperty("--quest-progress", (s.total ? Math.round((s.done / s.total) * 100) : 0) + "%");
+        var nowIdx = -1, nextIdx = -1;
+        if (day.date === todayKey()) {
+          var nd = new Date(), nm = nd.getHours() * 60 + nd.getMinutes();
+          day.tasks.forEach(function (t, i) {
+            function toMin2(x) { var p = x.split(":"); return (+p[0]) * 60 + (+p[1]); }
+            if (toMin2(t[0]) <= nm && nm < toMin2(t[1])) nowIdx = i;
+            else if (nextIdx < 0 && nm < toMin2(t[0])) nextIdx = i;
+          });
+        }
         day.tasks.forEach(function (t, i) {
           var id = taskId(day.date, i);
           var st = subjectStyle(t[2]);
           var xp = xpFor(t[0], t[1]);
           var card = document.createElement("div");
-          card.className = "task" + (state.checked[id] ? " checked" : "");
+          card.className = "task" + (state.checked[id] ? " checked" : "") +
+            (i === nowIdx ? " is-now" : i === nextIdx ? " is-next" : "");
+          card.setAttribute("data-subj", t[2]);
+          card.style.setProperty("--subj", st.bar);
           var cbId = "cb-" + day.date + "-" + i;
           card.innerHTML =
-            '<div class="bar" style="background:' + st.bar + '"></div>' +
+            '<span class="node" aria-hidden="true"><span class="node-icon">' + subjectIcon(t[2]) + "</span></span>" +
             "<label for=\"" + cbId + "\">" +
               '<input type="checkbox" id="' + cbId + '"' + (state.checked[id] ? " checked" : "") + " />" +
               '<span class="body">' +
                 '<span class="meta">' +
                   '<span class="time">' + t[0] + "–" + t[1] + "</span>" +
                   '<span class="subj" style="background:' + st.bg + ";color:" + st.fg + '">' + t[2] + "</span>" +
+                  (i === nowIdx ? '<span class="now-badge">いま</span>' : i === nextIdx ? '<span class="now-badge next">つぎ</span>' : "") +
                 "</span>" +
                 '<span class="title" style="display:block">' + t[3] + "</span>" +
                 '<span class="dur">⏱ ' + durationText(t[0], t[1]) + "</span>" +
@@ -7853,6 +7925,8 @@
         var s = dayStats(day);
         $("dpFill").style.width = (s.total ? Math.round((s.done / s.total) * 100) : 0) + "%";
         $("dpText").textContent = s.done + " / " + s.total + " クリア";
+        var tasksBox = $("tasks");
+        if (tasksBox) tasksBox.style.setProperty("--quest-progress", (s.total ? Math.round((s.done / s.total) * 100) : 0) + "%");
         var banner = $("clearBanner");
         if (s.clear) {
           banner.classList.add("show");
