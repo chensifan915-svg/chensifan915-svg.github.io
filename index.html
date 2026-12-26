@@ -835,13 +835,44 @@
       .report-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
       .report-mail { display: inline-flex; align-items: center; justify-content: center; text-decoration: underline; text-underline-offset: 3px; }
       .copy-note { min-height: 1.6em; font-weight: 700; color: var(--good-ink); margin: 8px 0 0; }
+
+      /* ===== B案: 3Dスクロール特化 (2026-12-26) ===== */
+      #quest3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
+      body{background:#070b16}
+      .wrap{position:relative;z-index:1}
+      .hero3d{min-height:52svh;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 4px 22px;position:relative}
+      .hero3d .hero-kicker{letter-spacing:.34em;font-size:12px;font-weight:800;color:#f8d66d;text-transform:uppercase}
+      .hero3d h1{font-size:clamp(44px,11vw,84px);line-height:1.02;margin:10px 0 8px;font-weight:800;color:#f5f7ff;text-shadow:0 4px 32px rgba(0,0,0,.55)}
+      .hero3d h1 .grad{background:linear-gradient(92deg,#f8d66d,#ffab70 45%,#91b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .hero3d p{color:#d6deee;font-size:16px;max-width:34em;margin:0 0 18px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+      .hero-cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:999px;border:2px solid #f8d66d;background:rgba(248,214,109,.14);color:#ffe9a8;font-size:16px;font-weight:800;backdrop-filter:blur(8px);transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s}
+      .hero-cta:hover{background:rgba(248,214,109,.28);transform:translateY(-2px)}
+      .hero-cta:active{transform:scale(.97)}
+      .hero-scroll{margin-top:20px;color:#b8c4d8;font-size:13px;letter-spacing:.22em}
+      .hero-scroll::after{content:"";display:block;width:1px;height:38px;margin-top:8px;background:linear-gradient(#f8d66d,transparent);animation:heroDrop 2.2s ease-in-out infinite;transform-origin:top}
+      @keyframes heroDrop{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+      .status,.pack,.dash,.report,.routine,.settings,.day-head,.auth-bar{background:rgba(24,33,52,.82)!important;backdrop-filter:blur(14px);border:1px solid rgba(145,184,255,.45)!important;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+      .task{background:rgba(24,33,52,.86)!important;backdrop-filter:blur(12px);border:1px solid rgba(145,184,255,.4)!important;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s}
+      @media(hover:hover){.task:hover{transform:translateY(-3px);border-color:rgba(248,214,109,.75)!important}}
+      .chip{backdrop-filter:blur(10px)}
+      .reveal3d{opacity:0;transform:translateY(26px)}
+      .reveal3d.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+      @media(prefers-reduced-motion:reduce){.reveal3d{opacity:1;transform:none}.hero-scroll::after{animation:none}#quest3d{display:none}}
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   </head>
   <body>
+    <canvas id="quest3d" aria-hidden="true"></canvas>
     <div class="wrap">
+      <section class="hero3d" aria-label="勉強クエスト">
+        <div class="hero-kicker">Study Quest</div>
+        <h1>今日の<br /><span class="grad">クエスト</span>へ。</h1>
+        <p>やることは決まっている。あとは、始めるだけ。スクロールして今日のタスクへ進もう。</p>
+        <div><button class="hero-cta" id="heroCta" type="button">今日のタスクへ ↓</button></div>
+        <div class="hero-scroll" aria-hidden="true">SCROLL</div>
+      </section>
       <!-- auth bar -->
       <div class="auth-bar" aria-label="アカウント">
         <div class="auth-status" id="authStatus">☁️ <b>未ログイン</b><br />チェックはこの端末に保存中です</div>
@@ -8153,6 +8184,84 @@
         draw("routineWeekday", "routineLegendWeekday", "routineTotalsWeekday", WEEKDAY, ["塾の授業", "自習"]);
         draw("routineHoliday", "routineLegendHoliday", "routineTotalsHoliday", HOLIDAY, ["勉強（午前）", "勉強（午後）", "勉強（夜・家）"]);
       })();
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+    <script>
+    (function(){
+      var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var cta=document.getElementById("heroCta");
+      if(cta)cta.addEventListener("click",function(){var t=document.getElementById("tasks");if(t)t.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});});
+      // reveal fallback (works without any CDN)
+      var targets=document.querySelectorAll(".status,.pack,.dash,.report,.routine,.settings,.day-head");
+      if(reduced||!("IntersectionObserver" in window)){targets.forEach(function(el){el.classList.add("in")});}
+      else{targets.forEach(function(el){el.classList.add("reveal3d")});
+        var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},{threshold:.08});
+        targets.forEach(function(el){io.observe(el)});}
+      if(reduced)return;
+      window.addEventListener("load",function(){
+        // Lenis smooth scroll (optional)
+        var lenis=null;
+        try{if(window.Lenis){lenis=new Lenis({duration:1.05,smoothWheel:true});
+          function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);
+          if(window.gsap&&window.ScrollTrigger){lenis.on("scroll",ScrollTrigger.update);}}}catch(e){}
+        // GSAP hero parallax (optional)
+        try{if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
+          gsap.to(".hero3d h1",{y:-70,opacity:.25,ease:"none",scrollTrigger:{trigger:".hero3d",start:"top top",end:"bottom top",scrub:true}});
+          gsap.from(".hero3d .hero-kicker,.hero3d p,.hero-cta",{y:26,opacity:0,stagger:.12,duration:.9,ease:"power3.out"});}}catch(e){}
+        // Three.js starfield + quest ring (optional, lightweight)
+        try{
+          if(!window.THREE)return;
+          var canvas=document.getElementById("quest3d");
+          var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:false,powerPreference:"low-power"});
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+          var scene=new THREE.Scene();
+          var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);
+          camera.position.set(0,0,14);
+          var mobile=innerWidth<640;
+          var N=mobile?700:1600;
+          var pos=new Float32Array(N*3),col=new Float32Array(N*3);
+          var palette=[[0.97,0.84,0.43],[0.57,0.72,1],[1,0.67,0.44],[0.95,0.97,1]];
+          for(var i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*36;pos[i*3+1]=(Math.random()-.5)*24;pos[i*3+2]=-Math.random()*22;
+            var c=palette[i%4];col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}
+          var geo=new THREE.BufferGeometry();
+          geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+          geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+          var stars=new THREE.Points(geo,new THREE.PointsMaterial({size:.09,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));
+          scene.add(stars);
+          var ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.045,10,90),
+            new THREE.MeshBasicMaterial({color:0xf8d66d,transparent:true,opacity:.55}));
+          ring.position.set(mobile?1.8:5.2,2.4,-4);ring.rotation.x=1.1;scene.add(ring);
+          var ring2=new THREE.Mesh(new THREE.TorusGeometry(3.1,.03,10,80),
+            new THREE.MeshBasicMaterial({color:0x91b8ff,transparent:true,opacity:.45}));
+          ring2.position.copy(ring.position);ring2.rotation.x=.5;ring2.rotation.y=.7;scene.add(ring2);
+          function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+          resize();addEventListener("resize",resize);
+          var mx=0,my=0;
+          addEventListener("pointermove",function(e){mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);},{passive:true});
+          var running=true,last=0;
+          document.addEventListener("visibilitychange",function(){running=!document.hidden;});
+          function frame(t){
+            requestAnimationFrame(frame);
+            if(!running||t-last<15)return;last=t;
+            var max=document.documentElement.scrollHeight-innerHeight;
+            var prog=max>0?Math.min(1,scrollY/max):0;
+            camera.position.z=14-prog*6;
+            camera.position.y=-prog*3.2+my*-.6;
+            camera.position.x=mx*1.4;
+            camera.lookAt(0,-prog*2,0);
+            stars.rotation.z=prog*.55+t*0.000012;
+            ring.rotation.z=t*0.00016+prog*2.2;
+            ring2.rotation.z=-t*0.00011-prog*1.6;
+            renderer.render(scene,camera);
+          }
+          requestAnimationFrame(frame);
+        }catch(e){var cv=document.getElementById("quest3d");if(cv)cv.style.display="none";}
+      });
+    })();
     </script>
   </body>
 </html>
