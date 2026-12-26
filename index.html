@@ -898,6 +898,53 @@
       }
       .report-task{background:rgba(24,33,52,.86);border:1px solid rgba(145,184,255,.4);border-radius:16px}
       @media(prefers-reduced-motion:reduce){.task.is-now .node{animation:none}.tasks::after{transition:none}.task.is-now{transform:none}}
+
+      /* ===== Full quest-map redesign (all sections, no emoji) ===== */
+      :root{--map-gold:#f8d66d;--map-green:#80ddae;--map-blue:#91b8ff;--map-panel:rgba(24,33,52,.82);--map-panel2:rgba(18,25,40,.88)}
+      .wrap{position:relative}
+      .hero3d{border:2px solid rgba(248,214,109,.55);border-radius:28px;background:linear-gradient(160deg,rgba(28,37,54,.55),rgba(16,21,34,.25));padding:28px 22px;margin-bottom:18px;position:relative;overflow:hidden}
+      .hero3d::after{content:"";position:absolute;left:34px;right:34px;bottom:26px;height:4px;border-radius:99px;background:repeating-linear-gradient(90deg,var(--map-gold) 0 14px,transparent 14px 26px);opacity:.75}
+      .hero-kicker{letter-spacing:.34em;color:var(--map-gold);font-weight:800}
+      .hero-cta{border-radius:999px;border:2px solid var(--map-gold);background:linear-gradient(90deg,#f8d66d,#ffab70);color:#152033;font-weight:800;padding:14px 26px;box-shadow:0 8px 28px rgba(248,214,109,.28)}
+      .auth-bar,.status,.start,.pack,.dash,.report,.routine,.settings,.day-head{position:relative;background:linear-gradient(165deg,var(--map-panel),var(--map-panel2));border:2px solid rgba(132,146,173,.75);border-radius:26px;padding:20px 18px 20px 34px;margin-bottom:18px;box-shadow:0 14px 36px rgba(0,0,0,.28);backdrop-filter:blur(10px)}
+      .auth-bar::before,.status::before,.start::before,.pack::before,.dash::before,.report::before,.routine::before,.settings::before,.day-head::before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:4px;border-radius:99px;background:repeating-linear-gradient(180deg,rgba(248,214,109,.85) 0 12px,transparent 12px 22px)}
+      .auth-bar::after,.status::after,.start::after,.pack::after,.dash::after,.report::after,.routine::after,.settings::after,.day-head::after{content:"";position:absolute;left:8px;top:18px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--map-gold);box-shadow:0 0 14px rgba(248,214,109,.55)}
+      .dash::after{border-color:var(--map-blue)} .report::after{border-color:var(--map-green)} .routine::after{border-color:#f5a9cc} .settings::after{border-color:#bec9da}
+      .start h2,.pack h2,.dash h2,.report h2,.routine h2,.settings h2{border-left:none;padding-left:0;font-size:24px;letter-spacing:.02em}
+      .start h2::before{content:"CHECKPOINT 01";display:block;font-size:11px;letter-spacing:.32em;color:var(--map-gold)}
+      .pack h2::before{content:"CHECKPOINT 02";display:block;font-size:11px;letter-spacing:.32em;color:var(--map-gold)}
+      .dash h2::before{content:"MAP RECORD";display:block;font-size:11px;letter-spacing:.32em;color:var(--map-blue)}
+      .report h2::before{content:"QUEST LOG";display:block;font-size:11px;letter-spacing:.32em;color:var(--map-green)}
+      .routine h2::before{content:"DAILY ROUTE";display:block;font-size:11px;letter-spacing:.32em;color:#f5a9cc}
+      .settings h2::before{content:"BASE CAMP";display:block;font-size:11px;letter-spacing:.32em;color:#bec9da}
+      .chips{gap:10px;padding:4px 2px 14px}
+      .chips button,.chip{border-radius:999px;border:2px solid rgba(145,184,255,.65);background:rgba(28,37,54,.85);min-height:48px;padding:10px 16px;font-weight:800}
+      .chips button[aria-pressed="true"],.chip.on,.chip.active{background:linear-gradient(90deg,#f8d66d,#ffab70);color:#152033;border-color:#f8d66d;box-shadow:0 0 18px rgba(248,214,109,.45)}
+      .status-stats{gap:12px}.stat{background:rgba(16,21,34,.55);border:2px dashed rgba(132,146,173,.7);border-radius:20px;padding:14px 8px}
+      .flame{color:var(--map-gold)}
+      .pack-list{gap:10px}.pack-list button,.pack-item{border-radius:16px;border:2px solid rgba(132,146,173,.65);background:rgba(16,21,34,.5);min-height:52px}
+      .tier-row button{border-radius:999px;min-height:48px;border:2px solid rgba(145,184,255,.6);background:rgba(16,21,34,.55);color:var(--ink);font-weight:800;padding:10px 16px}
+      .start-btn{width:100%;border-radius:999px;border:2px solid var(--map-green);background:linear-gradient(90deg,#80ddae,#7ce0db);color:#10251a;font-weight:800;padding:15px;min-height:54px}
+      .dash h3,.report h3{color:var(--map-gold);letter-spacing:.04em;margin-top:24px}
+      .table-wrap{border:2px solid rgba(132,146,173,.65);border-radius:18px;overflow:auto}
+      .dash table{border-collapse:collapse;width:100%}.dash th{background:rgba(145,184,255,.16);color:var(--ink);padding:12px}.dash td{padding:11px 12px;border-top:1px dashed rgba(132,146,173,.55)}
+      .report textarea,.report input,.score-grid input{background:rgba(10,14,24,.72);color:var(--ink);border:2px solid rgba(132,146,173,.75);border-radius:16px;padding:13px;min-height:48px}
+      .report-actions .btn,.settings .btn{min-height:52px;border-radius:999px;border:2px solid rgba(248,214,109,.75);padding:12px 20px;font-weight:800}
+      .btn.primary{background:linear-gradient(90deg,#f8d66d,#ffab70);color:#152033}
+      .routine-col{background:rgba(16,21,34,.5);border:2px dashed rgba(132,146,173,.65);border-radius:22px;padding:16px}
+      .routine-head{font-weight:800;color:var(--map-gold);font-size:18px}
+      .routine-chip{border:1.5px solid rgba(145,184,255,.6);border-radius:999px;padding:6px 12px;background:rgba(16,21,34,.55)}
+      .clear-banner{border:2px solid var(--map-green);border-radius:26px;background:linear-gradient(150deg,rgba(128,221,174,.2),rgba(16,21,34,.85));padding:24px;text-align:center;margin-bottom:18px}
+      .sheet{background:linear-gradient(165deg,#232f47,#141c2d);border:2px solid rgba(248,214,109,.65);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+      .sheet-emoji{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--map-gold);display:flex;align-items:center;justify-content:center;color:var(--map-gold);font-size:26px;background:rgba(16,21,34,.7)}
+      .detail-rows{gap:10px}.detail-row{background:rgba(16,21,34,.55);border:1.5px dashed rgba(132,146,173,.65);border-radius:16px;padding:12px 14px}
+      .quest-footer{text-align:center;color:var(--ink-sub);padding:26px 10px 8px;font-weight:700}
+      .footer-route{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:12px}
+      .footer-node{width:16px;height:16px;border-radius:50%;border:4px solid var(--map-gold);background:var(--bg);flex:0 0 auto}
+      .footer-node.goal{border-color:var(--map-green);box-shadow:0 0 14px rgba(128,221,174,.6)}
+      .footer-line{width:min(220px,50vw);height:4px;background:repeating-linear-gradient(90deg,var(--map-gold) 0 12px,transparent 12px 22px)}
+      @media(max-width:640px){.auth-bar,.status,.start,.pack,.dash,.report,.routine,.settings,.day-head{padding-left:30px}.hero3d{padding:24px 18px}}
+      @media(prefers-reduced-motion:reduce){.hero-cta,.start-btn{box-shadow:none}}
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -915,7 +962,7 @@
       </section>
       <!-- auth bar -->
       <div class="auth-bar" aria-label="アカウント">
-        <div class="auth-status" id="authStatus">☁️ <b>未ログイン</b><br />チェックはこの端末に保存中です</div>
+        <div class="auth-status" id="authStatus"><b>未ログイン</b><br />チェックはこの端末に保存中です</div>
         <button class="btn-google" id="btnLogin" type="button">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
           Googleでログイン
@@ -923,7 +970,7 @@
         <div class="user-chip" id="userChip">
           <img id="userPhoto" alt="" referrerpolicy="no-referrer" />
           <span class="user-name" id="userName"></span>
-          <span class="sync-note" id="syncNote">☁️ 同期済み</span>
+          <span class="sync-note" id="syncNote">同期済み</span>
           <button class="btn" id="btnLogout" type="button" style="min-height:44px;padding:6px 14px;font-size:15px;">ログアウト</button>
         </div>
       </div>
@@ -935,7 +982,7 @@
           <button class="avatar-wrap" id="avatarBtn" type="button" aria-label="アバターの進化図鑑を開く">
             <span class="avatar-frame">
               <span class="avatar-art" id="avatarArt" aria-hidden="true"></span>
-              <span class="avatar-sparkle" aria-hidden="true">✦</span>
+              <span class="avatar-sparkle" aria-hidden="true">◆</span>
             </span>
             <span class="avatar-name" id="avatarName">たまご</span>
           </button>
@@ -953,7 +1000,7 @@
         <div class="evo-strip" id="evoNextNote">次の進化まで あと<b>300 XP</b></div>
         <div class="status-stats">
           <div class="stat">
-            <div class="stat-num"><span class="flame">🔥</span> <span id="streak">0</span><small>日</small></div>
+            <div class="stat-num"><span class="flame">◆</span> <span id="streak">0</span><small>日</small></div>
             <div class="stat-label">連続クリア</div>
           </div>
           <div class="stat">
@@ -983,7 +1030,7 @@
       <!-- start check -->
       <section class="start" aria-label="今日のスタートチェック">
         <div class="pack-head">
-          <h2 class="start-title">🚀 今日のスタートチェック</h2>
+          <h2 class="start-title">今日のスタートチェック</h2>
           <span class="pack-count" id="startState"></span>
         </div>
         <div class="start-label">① 今日の調子は？</div>
@@ -997,7 +1044,7 @@
       <!-- belongings -->
       <section class="pack" aria-label="今日の持ち物">
         <div class="pack-head">
-          <h2 class="pack-title">🎒 今日の持ち物</h2>
+          <h2 class="pack-title">今日の持ち物</h2>
           <span class="pack-count" id="packCount"></span>
         </div>
         <div class="pack-list" id="packList"></div>
@@ -1008,7 +1055,7 @@
       <section class="tasks" id="tasks"></section>
 
       <div class="clear-banner" id="clearBanner">
-        <div class="cb-big">🎉 QUEST CLEAR!</div>
+        <div class="cb-big">QUEST CLEAR!</div>
         <div class="cb-sub" id="clearSub">この日のタスクを全部クリア！おつかれさま！</div>
       </div>
 
@@ -1055,17 +1102,17 @@
 
       <!-- daily routine -->
       <section class="routine" aria-label="1日のルーティン">
-        <h2>🕐 1日のルーティン</h2>
+        <h2>1日のルーティン</h2>
         <p class="routine-note">円は24時間時計（上が0時、時計回り）。境目の数字が切り替わる時刻。夜型に合わせて平日は就寝23:30、休日は就寝0:00で勉強多め。</p>
         <div class="routine-grid">
           <div class="routine-col" id="routineColWeekday">
-            <div class="routine-head">🏫 平日（学校＋塾の日）</div>
+            <div class="routine-head">平日（学校＋塾の日）</div>
             <div class="routine-totals" id="routineTotalsWeekday"></div>
             <svg class="routine-chart" id="routineWeekday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
             <div class="routine-legend" id="routineLegendWeekday"></div>
           </div>
           <div class="routine-col" id="routineColHoliday">
-            <div class="routine-head">✏️ 休日（自習室＋夜は家）</div>
+            <div class="routine-head">休日（自習室＋夜は家）</div>
             <div class="routine-totals" id="routineTotalsHoliday"></div>
             <svg class="routine-chart" id="routineHoliday" width="280" height="260" viewBox="-15 -5 280 260"></svg>
             <div class="routine-legend" id="routineLegendHoliday"></div>
@@ -1075,20 +1122,24 @@
 
       <!-- settings -->
       <section class="settings">
-        <h2>⚙️ 設定</h2>
+        <h2>設定</h2>
         <div class="row">
-          <button class="btn primary" id="btnToday" type="button">📅 今日に戻る</button>
-          <button class="btn" id="btnGuide" type="button">❓ 使い方</button>
+          <button class="btn primary" id="btnToday" type="button">今日に戻る</button>
+          <button class="btn" id="btnGuide" type="button">使い方</button>
           <button class="btn danger" id="btnReset" type="button">全チェックをリセット</button>
         </div>
         <p class="note" id="storageNote">未ログイン時はチェック状態はこの端末のブラウザに保存されます。Googleでログインするとクラウドに保存され、他のデバイスでも続きから使えます。</p>
       </section>
+      <footer class="quest-footer" aria-label="フッター">
+        <div class="footer-route" aria-hidden="true"><span class="footer-node"></span><span class="footer-line"></span><span class="footer-node goal"></span></div>
+        <p>勉強クエストTODO ― 今日の道を、1つずつ進む。</p>
+      </footer>
     </div>
 
     <!-- onboarding / guide -->
     <div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
       <div class="sheet">
-        <div class="sheet-emoji">🗺️⚔️</div>
+        <div class="sheet-emoji">◆</div>
         <h2 id="guideTitle">勉強クエストTODOへようこそ！</h2>
         <p>11/18〜12/14の固定計画が、そのまま毎日のクエストになってるよ。</p>
         <div class="howto">
@@ -1107,7 +1158,7 @@
     <!-- level up -->
     <div class="overlay" id="levelOverlay" role="dialog" aria-modal="true">
       <div class="sheet">
-        <div class="sheet-emoji">⭐</div>
+        <div class="sheet-emoji">◆</div>
         <h2>LEVEL UP!</h2>
         <p id="levelUpText">Lv.2「かけだし冒険者」になった！</p>
         <div class="row">
@@ -1119,7 +1170,7 @@
     <!-- reset confirm -->
     <div class="overlay" id="resetOverlay" role="dialog" aria-modal="true">
       <div class="sheet">
-        <div class="sheet-emoji">⚠️</div>
+        <div class="sheet-emoji">!</div>
         <h2>全チェックをリセットする？</h2>
         <p>全27日・143タスクのチェックが全部外れて、XP・レベル・連続クリア日数も0に戻ります。元には戻せません。</p>
         <div class="row">
@@ -1147,7 +1198,7 @@
           <div class="detail-row" id="detailLabelRow"><dt>ラベル</dt><dd id="detailLabel">—</dd></div>
         </dl>
         <div class="detail-howto" id="detailHowto" hidden>
-          <h3>📝 やり方</h3>
+          <h3>やり方</h3>
           <p id="detailHowtoText"></p>
         </div>
         <div class="detail-actions">
@@ -1160,7 +1211,7 @@
     <!-- avatar evolution encyclopedia -->
     <div class="overlay" id="evoOverlay" role="dialog" aria-modal="true" aria-labelledby="evoTitle">
       <div class="sheet">
-        <div class="sheet-emoji">🥚➡️🐉</div>
+        <div class="sheet-emoji">◆ → ◆</div>
         <h2 id="evoTitle">アバター進化図鑑</h2>
         <p>XPを貯めてレベルが上がると、相棒が進化するよ。</p>
         <div class="evo-list" id="evoList"></div>
@@ -1174,8 +1225,8 @@
     <!-- evolution celebration -->
     <div class="overlay" id="evolutionOverlay" role="dialog" aria-modal="true">
       <div class="sheet">
-        <div class="evo-sparkles" aria-hidden="true">✦ ✦ ✦</div>
-        <h2>✨ 進化した！ ✨</h2>
+        <div class="evo-sparkles" aria-hidden="true">◆ ◆ ◆</div>
+        <h2>進化した！</h2>
         <div class="evo-big-art" id="evolvedArt" aria-hidden="true"></div>
         <p id="evolutionText">アバターが「ひよこ」に進化した！</p>
         <div class="row">
@@ -6937,17 +6988,17 @@
         if (subj.indexOf("数学") === 0) return "∑";
         if (subj.indexOf("英語") === 0) return "A";
         if (subj === "物理" || subj === "理科") return "Ω";
-        if (subj === "化学") return "⚗";
+        if (subj === "化学") return "化";
         if (subj === "国語") return "文";
         if (subj === "地理") return "◎";
         if (subj.indexOf("情報") === 0) return "&lt;/&gt;";
         if (subj === "塾") return "塾";
-        if (subj === "移動") return "➤";
-        if (subj === "休憩") return "☕";
-        if (subj === "夕食" || subj === "昼食") return "🍽";
-        if (subj === "準備") return "🎒";
-        if (subj === "買い物") return "🛒";
-        return "✦";
+        if (subj === "移動") return "→";
+        if (subj === "休憩") return "休";
+        if (subj === "夕食" || subj === "昼食") return "食";
+        if (subj === "準備") return "準";
+        if (subj === "買い物") return "買";
+        return "◆";
       }
       var LEVEL_NAMES = ["見習い","かけだし冒険者","勉強戦士","集中マスター","問題解きの達人","努力の天才","受験マスター","神戸大マスター"];
 
@@ -7015,7 +7066,7 @@
         if (noteEl) {
           noteEl.innerHTML = info.next
             ? "次の進化「" + info.next.name + "」（Lv." + info.next.minLevel + "）まで あと<b>" + info.nextInXp + " XP</b>"
-            : "🏆 最終形態「" + info.stage.name + "」に到達！";
+            : "最終形態「" + info.stage.name + "」に到達！";
         }
       }
       function renderEvoList() {
@@ -7042,7 +7093,7 @@
         if (nextEl) {
           nextEl.innerHTML = info.next
             ? "あと <b>" + info.nextInXp + " XP</b> で「" + info.next.name + "」（Lv." + info.next.minLevel + "）に進化！"
-            : "🏆 最終形態に到達済み。おつかれさま！";
+            : "最終形態に到達済み。おつかれさま！";
         }
       }
       var WEEKDAYS = ["日","月","火","水","木","金","土"];
@@ -7119,7 +7170,7 @@
       function saveToCloud() {
         var ref = stateDocRef();
         if (!ref || !currentUser) return;
-        setSyncNote("☁️ 保存中…", true);
+        setSyncNote("保存中…", true);
         var payload = {
           checked: state.checked || {},
           guided: !!state.guided,
@@ -7129,15 +7180,15 @@
             ? window.firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
         };
         ref.set(payload, { merge: true }).then(function () {
-          setSyncNote("☁️ 同期済み", false);
+          setSyncNote("同期済み", false);
         }).catch(function () {
           /* offline / rule error: keep local copy, do not block use */
-          setSyncNote("☁️ オフライン（端末に保存済み）", true);
+          setSyncNote("オフライン（端末に保存済み）", true);
         });
       }
       function scheduleCloudSave() {
         if (!currentUser || !fbDb) return;
-        setSyncNote("☁️ 保存中…", true);
+        setSyncNote("保存中…", true);
         if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
         cloudSaveTimer = setTimeout(saveToCloud, 700);
       }
@@ -7165,7 +7216,7 @@
               state.report = cloudState.report || state.report || {};
               saveLocal();
               if (typeof renderAll === "function") renderAll();
-              setSyncNote("☁️ 同期済み", false);
+              setSyncNote("同期済み", false);
             } else {
               /* local has more progress: keep local and push it up */
               saveToCloud();
@@ -7176,7 +7227,7 @@
             saveToCloud();
           }
         }).catch(function () {
-          setSyncNote("☁️ オフライン（端末に保存済み）", true);
+          setSyncNote("オフライン（端末に保存済み）", true);
         });
       }
       function updateAuthUI() {
@@ -7185,7 +7236,7 @@
         var chip = document.getElementById("userChip");
         var noteEl = document.getElementById("storageNote");
         if (currentUser) {
-          if (statusEl) statusEl.innerHTML = "☁️ <b>ログイン中</b><br />チェックはクラウドに同期されます";
+          if (statusEl) statusEl.innerHTML = "<b>ログイン中</b><br />チェックはクラウドに同期されます";
           if (loginBtn) loginBtn.style.display = "none";
           if (chip) chip.classList.add("show");
           var nameEl = document.getElementById("userName");
@@ -7197,7 +7248,7 @@
           }
           if (noteEl) noteEl.textContent = "ログイン中：チェック状態はクラウド（Firestore）に保存され、他のデバイスでも続きから使えます。ログアウトしても、この端末のデータは残ります。";
         } else {
-          if (statusEl) statusEl.innerHTML = "☁️ <b>未ログイン</b><br />チェックはこの端末に保存中です";
+          if (statusEl) statusEl.innerHTML = "<b>未ログイン</b><br />チェックはこの端末に保存中です";
           if (loginBtn) loginBtn.style.display = "";
           if (chip) chip.classList.remove("show");
           if (noteEl) noteEl.textContent = "未ログイン時はチェック状態はこの端末のブラウザに保存されます。Googleでログインするとクラウドに保存され、他のデバイスでも続きから使えます。";
@@ -7364,8 +7415,8 @@
         { key: "zero", label: "ほぼゼロ", target: "目標：最低限プラン＝5分スタート＋数学15分1セット＋単語10分。それで成功！" }
       ];
       var START_CHECKS = [
-        "📱 スマホを別の部屋に置いた",
-        "📖 最初の1問を決めた（ページを開く）",
+        "スマホを別の部屋に置いた",
+        "最初の1問を決めた（ページを開く）",
         "⏱ 5分タイマーを用意した"
       ];
       function startOf(day) {
@@ -7415,10 +7466,10 @@
         });
         var ready = !!tier && checksDone === START_CHECKS.length;
         if (s.at) {
-          stateEl.textContent = "✅ スタート済み";
+          stateEl.textContent = "✓ スタート済み";
           stateEl.className = "pack-count all";
           btn.className = "start-btn done";
-          btn.textContent = "✅ " + s.at + " スタート済み！最初の1問からいこう";
+          btn.textContent = "✓ " + s.at + " スタート済み！最初の1問からいこう";
         } else {
           var left = (tier ? 0 : 1) + (START_CHECKS.length - checksDone);
           stateEl.textContent = ready ? "準備OK！" : "あと" + left + "つ";
@@ -7463,7 +7514,7 @@
         });
         if (countEl) {
           var all = done === items.length && items.length > 0;
-          countEl.textContent = all ? "🎒 準備完了！" : done + " / " + items.length + " 準備OK";
+          countEl.textContent = all ? "準備完了！" : done + " / " + items.length + " 準備OK";
           countEl.className = "pack-count" + (all ? " all" : "");
         }
       }
@@ -7850,7 +7901,7 @@
         var id = taskId(day.date, i);
         var done = !!state.checked[id];
         var stEl = $("detailStatus");
-        stEl.textContent = done ? "✅ クリア済み" : "⬜ まだクリアしていない";
+        stEl.textContent = done ? "✓ クリア済み" : "□ まだクリアしていない";
         stEl.className = "detail-status " + (done ? "done" : "todo");
         var btn = $("btnDetailToggle");
         btn.textContent = done ? "チェックを外す" : "✓ クリアにする";
@@ -8051,7 +8102,7 @@
         if (loginBtn) loginBtn.addEventListener("click", function () {
           if (!fbAuth) {
             var s = $("authStatus");
-            if (s) s.innerHTML = "☁️ <b>ログインできませんでした</b><br />通信を確認して、もう一度お試しください（端末保存で利用できます）";
+            if (s) s.innerHTML = "<b>ログインできませんでした</b><br />通信を確認して、もう一度お試しください（端末保存で利用できます）";
             return;
           }
           try {
@@ -8115,29 +8166,29 @@
       (function () {
         // [startMin, endMin, name, color, emoji, shortName]
         var WEEKDAY = [
-          [420, 450, "朝の準備・朝食", "#7ce0db", "☀️", "朝準備"],
-          [450, 510, "登校", "#bec9da", "🚃", "登校"],
-          [510, 895, "学校（授業）", "#f6d18a", "🏫", "学校"],
-          [895, 960, "帰宅移動", "#bec9da", "🚃", "帰宅"],
-          [960, 990, "夕食・休憩", "#f8d66d", "🍚", "夕食"],
-          [990, 1020, "塾へ移動", "#bec9da", "🚃", "移動"],
-          [1020, 1110, "塾の授業", "#ffa9a0", "📚", "塾"],
-          [1110, 1285, "自習", "#80ddae", "✏️", "自習"],
-          [1285, 1315, "帰宅", "#bec9da", "🏠", "帰宅"],
-          [1315, 1410, "自由時間", "#f5a9cc", "🎮", "自由"],
-          [1410, 1860, "睡眠", "#91b8ff", "🌙", "睡眠"]
+          [420, 450, "朝の準備・朝食", "#7ce0db", "朝", "朝準備"],
+          [450, 510, "登校", "#bec9da", "移", "登校"],
+          [510, 895, "学校（授業）", "#f6d18a", "学", "学校"],
+          [895, 960, "帰宅移動", "#bec9da", "移", "帰宅"],
+          [960, 990, "夕食・休憩", "#f8d66d", "食", "夕食"],
+          [990, 1020, "塾へ移動", "#bec9da", "移", "移動"],
+          [1020, 1110, "塾の授業", "#ffa9a0", "塾", "塾"],
+          [1110, 1285, "自習", "#80ddae", "勉", "自習"],
+          [1285, 1315, "帰宅", "#bec9da", "家", "帰宅"],
+          [1315, 1410, "自由時間", "#f5a9cc", "自", "自由"],
+          [1410, 1860, "睡眠", "#91b8ff", "夜", "睡眠"]
         ];
         var HOLIDAY = [
-          [540, 570, "朝の準備・朝食", "#7ce0db", "☀️", "朝準備"],
-          [570, 600, "移動", "#bec9da", "🚃", "移動"],
-          [600, 780, "勉強（午前）", "#80ddae", "✏️", "勉強"],
-          [780, 825, "昼食", "#f8d66d", "🍱", "昼食"],
-          [825, 1080, "勉強（午後）", "#80ddae", "✏️", "勉強"],
-          [1080, 1110, "帰宅", "#bec9da", "🏠", "帰宅"],
-          [1110, 1170, "夕食・休憩", "#f8d66d", "🍚", "夕食"],
-          [1170, 1320, "勉強（夜・家）", "#80ddae", "🌙", "勉強"],
-          [1320, 1440, "自由時間", "#f5a9cc", "🎮", "自由"],
-          [1440, 1980, "睡眠", "#91b8ff", "💤", "睡眠"]
+          [540, 570, "朝の準備・朝食", "#7ce0db", "朝", "朝準備"],
+          [570, 600, "移動", "#bec9da", "移", "移動"],
+          [600, 780, "勉強（午前）", "#80ddae", "勉", "勉強"],
+          [780, 825, "昼食", "#f8d66d", "昼", "昼食"],
+          [825, 1080, "勉強（午後）", "#80ddae", "勉", "勉強"],
+          [1080, 1110, "帰宅", "#bec9da", "家", "帰宅"],
+          [1110, 1170, "夕食・休憩", "#f8d66d", "食", "夕食"],
+          [1170, 1320, "勉強（夜・家）", "#80ddae", "夜", "勉強"],
+          [1320, 1440, "自由時間", "#f5a9cc", "自", "自由"],
+          [1440, 1980, "睡眠", "#91b8ff", "眠", "睡眠"]
         ];
         function fmtTime(min) {
           min = ((min % 1440) + 1440) % 1440;
@@ -8213,7 +8264,7 @@
           c1.setAttribute("x", cx); c1.setAttribute("y", cy - 12);
           c1.setAttribute("font-size", "14"); c1.setAttribute("font-weight", "800");
           c1.setAttribute("fill", "currentColor"); c1.setAttribute("text-anchor", "middle");
-          c1.textContent = "✏️ 勉強合計";
+          c1.textContent = "勉強合計";
           svg.appendChild(c1);
           var c2 = document.createElementNS(ns, "text");
           c2.setAttribute("x", cx); c2.setAttribute("y", cy + 14);
@@ -8238,10 +8289,10 @@
           var freeMin = rows.reduce(function (s, row) { return row[2] === "自由時間" ? s + (row[1] - row[0]) : s; }, 0);
           var totals = document.getElementById(totalsId);
           totals.innerHTML =
-            '<span class="routine-chip">🌙 睡眠 ' + fmtDur(sleepMin) + '</span>' +
-            '<span class="routine-chip">✏️ 勉強 ' + fmtDur(studyMin) + '</span>' +
-            '<span class="routine-chip">🎮 自由 ' + fmtDur(freeMin) + '</span>' +
-            '<span class="routine-chip">🔴 現在 ' + fmtTime(nowMin) + '</span>';
+            '<span class="routine-chip">夜 睡眠 ' + fmtDur(sleepMin) + '</span>' +
+            '<span class="routine-chip">勉強 ' + fmtDur(studyMin) + '</span>' +
+            '<span class="routine-chip">自 自由 ' + fmtDur(freeMin) + '</span>' +
+            '<span class="routine-chip">● 現在 ' + fmtTime(nowMin) + '</span>';
           // legend
           var legend = document.getElementById(legendId);
           rows.forEach(function (row) {
